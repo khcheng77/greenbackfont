@@ -1,10 +1,14 @@
 (function () {
   var d = document, S = 'gbf-style', B = 'gbf-bar', G = '#2e5a43', W = '#f3f6ef';
-  // Sites that lay text out in fixed-size boxes: enlarging the font there
-  // clips text, so only recolour and leave sizing to Chrome's own zoom.
+  // Sites that lay text out in fixed-size boxes (Facebook etc.) clip text
+  // whose font is enlarged. There, zoom instead: narrow the layout viewport
+  // so the site lays itself out for a smaller screen, and the browser scales
+  // the result up to fill the real one.
   var noScale = /(^|\.)(facebook|instagram|threads)\.(com|net)$/.test(location.hostname);
 
   function off() {
+    var v = window.__gbfVP;
+    if (v) { if (v.old == null) v.m.remove(); else v.m.setAttribute('content', v.old); window.__gbfVP = null; }
     if (window.__gbfObs) { window.__gbfObs.disconnect(); window.__gbfObs = null; }
     var s = d.getElementById(S); if (s) s.remove();
     var b = d.getElementById(B); if (b) b.remove();
@@ -33,7 +37,17 @@
     e.style.setProperty('background-color', want, 'important');
   }
   function sz(e, f) { e.style.setProperty('font-size', (f * k) + 'px', 'important'); }
+  function zoom() {
+    var v = window.__gbfVP;
+    if (!v) {
+      var m = d.querySelector('meta[name=viewport]'), old = m ? m.getAttribute('content') : null;
+      if (!m) { m = d.createElement('meta'); m.name = 'viewport'; d.head.appendChild(m); }
+      v = window.__gbfVP = { m: m, old: old, w: d.documentElement.clientWidth };
+    }
+    v.m.setAttribute('content', 'width=' + Math.round(v.w / k) + ', initial-scale=' + k.toFixed(2));
+  }
   function apply() {
+    if (noScale) zoom();
     d.querySelectorAll('[data-gbb]').forEach(function (e) { sz(e, e.dataset.gbb); });
     try { localStorage.setItem('gbf-k', k); } catch (x) {}
   }
@@ -72,15 +86,15 @@
   d.head.appendChild(st);
 
   var bar = d.createElement('div'); bar.id = B;
-  (noScale ? [] : [
-    ['A−', function () { k = Math.max(1, k - 0.15); apply(); }],
-    ['A＋', function () { k = Math.min(2.5, k + 0.15); apply(); }]
-  ]).concat([['✕', off]]).forEach(function (b) {
+  [['A−', function () { k = Math.max(1, k - 0.15); apply(); }],
+   ['A＋', function () { k = Math.min(2.5, k + 0.15); apply(); }],
+   ['✕', off]].forEach(function (b) {
     var x = d.createElement('button'); x.textContent = b[0]; x.onclick = b[1]; bar.appendChild(x);
   });
   d.body.appendChild(bar);
 
   grow([d.body]);
+  if (noScale) apply();
   window.__gbfObs = new MutationObserver(function (recs) {
     var roots = [];
     recs.forEach(function (r) {
