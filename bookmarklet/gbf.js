@@ -1,9 +1,9 @@
 (function () {
-  var d = document, S = 'gbf-style', B = 'gbf-bar', G = '#2e5a43', W = '#f3f6ef';
+  var d = document, S = 'gbf-style', B = 'gbf-bar', G = '#1f3d2e', W = '#d8e0d3';
   var k = 1.3;
   try { k = parseFloat(localStorage.getItem('gbf-k')) || 1.3; } catch (x) {}
   function save() { try { localStorage.setItem('gbf-k', k); } catch (x) {} }
-  var bs = 'all:initial;font:600 17px sans-serif;background:#1a3727;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+  var bs = 'all:initial;font:600 17px sans-serif;background:#10231a;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)';
   function off() {
     if (window.__gbfObs) { window.__gbfObs.disconnect(); window.__gbfObs = null; }
     var s = d.getElementById(S); if (s) s.remove();
@@ -25,7 +25,7 @@
     if (e.dataset.gbc != null || e.closest('#' + B)) return;
     var c = getComputedStyle(e), m = c.webkitMaskImage || c.maskImage, want;
     if (m && m !== 'none') want = W;
-    else if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'rgb(46, 90, 67)') want = G;
+    else if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'rgb(31, 61, 46)') want = G;
     if (!want) return;
     e.dataset.gbc = e.style.getPropertyValue('background-color') + '|' + e.style.getPropertyPriority('background-color');
     e.style.setProperty('background-color', want, 'important');
@@ -62,9 +62,9 @@
   var st = d.createElement('style'); st.id = S;
   st.textContent =
     'html,body,body *:not(#gbf-bar):not(#gbf-bar *){background-color:' + G + '!important;color:' + W + '!important;border-color:rgba(255,255,255,.15)!important;box-shadow:none!important}' +
-    'body *:not(#gbf-bar):not(#gbf-bar *){text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)!important}' +
-    'p,li,blockquote,dd,td{line-height:1.6!important;letter-spacing:.03em!important}' +
-    'a,a *{color:#dcf1a8!important}' +
+    'body *:not(#gbf-bar):not(#gbf-bar *){text-shadow:1px 1px 0 #13281d,2px 2px 0 #10231a,3px 3px 4px rgba(0,0,0,.35)!important}' +
+    'p,li,blockquote,dd,td{line-height:1.45!important;letter-spacing:.03em!important}' +
+    'a,a *{color:#c3d99a!important}' +
     '#gbf-bar{position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;gap:8px}' +
     '#gbf-bar button{' + bs + '}';
   d.head.appendChild(st);

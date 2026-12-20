@@ -1,12 +1,12 @@
 (function () {
-  var d = document, G = '#2e5a43', W = '#f3f6ef';
+  var d = document, G = '#1f3d2e', W = '#d8e0d3';
   // Reader for Facebook, Instagram, Threads: those sites position every line
   // in fixed-size boxes, so enlarging their text clips it. Instead show the
   // tapped post's text in a full-screen green reader of our own.
   var k = 1.3;
   try { k = parseFloat(localStorage.getItem('gbf-k')) || 1.3; } catch (x) {}
   function save() { try { localStorage.setItem('gbf-k', k); } catch (x) {} }
-  var bs = 'all:initial;font:600 17px sans-serif;background:#1a3727;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+  var bs = 'all:initial;font:600 17px sans-serif;background:#10231a;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)';
   // Facebook blocks text selection, so the reader starts in "pick" mode:
   // tap the post (yellow outline), widen or narrow the outline, then show
   // only that part's text in the reader.
@@ -77,7 +77,7 @@
     body.textContent = t || '（沒有抓到文字）';
     function fit() { body.style.fontSize = Math.round(18 * k) + 'px'; save(); }
     o.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483646;overflow-y:auto;background:' + G + ';display:block';
-    body.style.cssText = 'all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:' + W + ';font-family:sans-serif;font-weight:600;line-height:1.75;letter-spacing:.04em;text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)';
+    body.style.cssText = 'all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:' + W + ';font-family:sans-serif;font-weight:600;line-height:1.75;letter-spacing:.04em;text-shadow:1px 1px 0 #13281d,2px 2px 0 #10231a,3px 3px 4px rgba(0,0,0,.35)';
     o.appendChild(body);
     d.body.appendChild(o);
     o.appendChild(bar([
@@ -91,7 +91,7 @@
   var ui = bar([
     ['點一下想看的貼文，黃框框住整篇後按「顯示」'],
     ['大一點', grow], ['小一點', shrink], ['顯示', show], ['取消', quit]
-  ], 'left:0;right:0;bottom:0;padding:10px 12px 14px;background:#1a3727;box-shadow:0 -2px 10px rgba(0,0,0,.5)');
+  ], 'left:0;right:0;bottom:0;padding:10px 12px 14px;background:#10231a;box-shadow:0 -2px 10px rgba(0,0,0,.5)');
   window.addEventListener('click', pick, true);
   window.__gbfQuit = quit;
 })();
