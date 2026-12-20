@@ -3,16 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2e5a43">
+<meta name="theme-color" content="#1f3d2e">
 <title>護眼綠閱讀</title>
 <meta name="claude:search" content="一個簡單的閱讀頁面：貼上文字後，以較大的立體白字顯示在柔和的護眼綠底上。可調整字級，適合長時間在手機上閱讀文章，減少黑底白字造成的眼睛疲勞。">
 <style>
   :root {
-    --bg: #2e5a43;          /* 柔和護眼綠，不刺眼 */
-    --bg-panel: #284f3b;
-    --text: #f3f6ef;        /* 略帶暖色的白，比純白柔和 */
+    --bg: #1f3d2e;          /* 柔和護眼綠，不刺眼 */
+    --bg-panel: #193325;
+    --text: #d8e0d3;        /* 略帶暖色的白，比純白柔和 */
     --size: 22px;
-    --line: 1.9;
+    --line: 1.45;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -48,7 +48,7 @@
     line-height: 1.6;
     outline: none;
   }
-  textarea::placeholder { color: rgba(243,246,239,0.5); }
+  textarea::placeholder { color: rgba(216,224,211,0.5); }
 
   .bar {
     display: flex;
@@ -80,8 +80,8 @@
     word-break: break-word;
     color: var(--text);
     text-shadow:
-      1px 1px 0 #1d3d2c,
-      2px 2px 0 #1a3727,
+      1px 1px 0 #13281d,
+      2px 2px 0 #10231a,
       3px 3px 4px rgba(0,0,0,0.35);
   }
   .reader:empty::before {
