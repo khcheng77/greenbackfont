@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>護眼綠閱讀</title>
 <meta name="claude:search" content="一個簡單的閱讀頁面：貼上文字後，以較大的立體白字顯示在柔和的護眼綠底上。可調整字級，適合長時間在手機上閱讀文章，減少黑底白字造成的眼睛疲勞。">
 <style>
@@ -112,6 +115,7 @@
     <button id="bigger">A＋</button>
     <span class="spacer"></span>
     <button id="toggleBtn">收起輸入</button>
+    <button id="installBtn" class="hidden">安裝 App</button>
   </div>
 
   <div class="reader" id="reader"></div>
@@ -148,8 +152,35 @@
 
   // 記住上次的文字與字級
   src.value = store.get('gb-text') || '';
+
+  // 從其他 App「分享」過來的文字（安裝成 App 後，分享選單會出現「護眼綠」）
+  const q = new URLSearchParams(location.search);
+  const shared = ['title', 'text', 'url'].map(k => (q.get(k) || '').trim()).filter(Boolean)
+    .filter((v, i, a) => !a.some((w, j) => j !== i && w.length > v.length && w.includes(v)))
+    .filter((v, i, a) => a.indexOf(v) === i);
+  if (shared.length) {
+    src.value = shared.join('\n\n');
+    $('inputBox').classList.add('hidden');
+    $('toggleBtn').textContent = '展開輸入';
+    history.replaceState(null, '', location.pathname);
+  }
   show();
   applySize();
+
+  // 離線可用、可安裝
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  let installEvt = null;
+  addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); installEvt = e; $('installBtn').classList.remove('hidden');
+  });
+  $('installBtn').onclick = async () => {
+    if (!installEvt) return;
+    installEvt.prompt(); await installEvt.userChoice;
+    installEvt = null; $('installBtn').classList.add('hidden');
+  };
+  addEventListener('appinstalled', () => $('installBtn').classList.add('hidden'));
 </script>
 </body>
 </html>
