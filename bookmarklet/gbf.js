@@ -62,7 +62,7 @@
   var st = d.createElement('style'); st.id = S;
   st.textContent =
     'html,body,body *:not(#gbf-bar):not(#gbf-bar *){background-color:' + G + '!important;color:' + W + '!important;border-color:rgba(255,255,255,.15)!important;box-shadow:none!important}' +
-    'body *:not(#gbf-bar):not(#gbf-bar *){text-shadow:1px 1px 0 #13281d,2px 2px 0 #10231a,3px 3px 4px rgba(0,0,0,.35)!important}' +
+    'body *:not(#gbf-bar):not(#gbf-bar *){text-shadow:none!important}' +
     'p,li,blockquote,dd,td{line-height:1.45!important;letter-spacing:.03em!important}' +
     'a,a *{color:#c3d99a!important}' +
     '#gbf-bar{position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;gap:8px}' +

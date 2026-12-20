@@ -77,7 +77,7 @@
     body.textContent = t || '（沒有抓到文字）';
     function fit() { body.style.fontSize = Math.round(18 * k) + 'px'; save(); }
     o.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483646;overflow-y:auto;background:' + G + ';display:block';
-    body.style.cssText = 'all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:' + W + ';font-family:sans-serif;font-weight:600;line-height:1.75;letter-spacing:.04em;text-shadow:1px 1px 0 #13281d,2px 2px 0 #10231a,3px 3px 4px rgba(0,0,0,.35)';
+    body.style.cssText = 'all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:' + W + ';font-family:sans-serif;font-weight:600;line-height:1.75;letter-spacing:.04em';
     o.appendChild(body);
     d.body.appendChild(o);
     o.appendChild(bar([

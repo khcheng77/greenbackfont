@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <title>護眼綠閱讀</title>
-<meta name="claude:search" content="一個簡單的閱讀頁面：貼上文字後，以較大的立體白字顯示在柔和的護眼綠底上。可調整字級，適合長時間在手機上閱讀文章，減少黑底白字造成的眼睛疲勞。">
+<meta name="claude:search" content="一個簡單的閱讀頁面：貼上文字後，以較大的米白字顯示在柔和的護眼綠底上。可調整字級，適合長時間在手機上閱讀文章，減少黑底白字造成的眼睛疲勞。">
 <style>
   :root {
     --bg: #1f3d2e;          /* 柔和護眼綠，不刺眼 */
@@ -78,7 +78,7 @@
   .size-label { font-size: 14px; opacity: 0.8; min-width: 48px; text-align: center; }
   .spacer { flex: 1; }
 
-  /* 閱讀區：立體白字 */
+  /* 閱讀區：米白字 */
   .reader {
     font-size: var(--size);
     line-height: var(--line);
@@ -87,10 +87,6 @@
     white-space: pre-wrap;
     word-break: break-word;
     color: var(--text);
-    text-shadow:
-      1px 1px 0 #13281d,
-      2px 2px 0 #10231a,
-      3px 3px 4px rgba(0,0,0,0.35);
   }
   .reader:empty::before {
     content: "把文章貼到上面，按「顯示」就會在這裡用大字閱讀。";
