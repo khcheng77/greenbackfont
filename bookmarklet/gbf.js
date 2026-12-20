@@ -63,7 +63,7 @@
   st.textContent =
     'html,body,body *:not(#gbf-bar):not(#gbf-bar *){background-color:' + G + '!important;color:' + W + '!important;border-color:rgba(255,255,255,.15)!important;box-shadow:none!important}' +
     'body *:not(#gbf-bar):not(#gbf-bar *){text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)!important}' +
-    'p,li,blockquote,dd,td{line-height:1.85!important;letter-spacing:.03em!important}' +
+    'p,li,blockquote,dd,td{line-height:1.6!important;letter-spacing:.03em!important}' +
     'a,a *{color:#dcf1a8!important}' +
     '#gbf-bar{position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;gap:8px}' +
     '#gbf-bar button{' + bs + '}';
