@@ -1,14 +1,37 @@
 (function () {
   var d = document, S = 'gbf-style', B = 'gbf-bar', G = '#2e5a43', W = '#f3f6ef';
-  // Sites that lay text out in fixed-size boxes (Facebook etc.) clip text
-  // whose font is enlarged. There, zoom instead: narrow the layout viewport
-  // so the site lays itself out for a smaller screen, and the browser scales
-  // the result up to fill the real one.
-  var noScale = /(^|\.)(facebook|instagram|threads)\.(com|net)$/.test(location.hostname);
+  // Facebook etc. position every line in fixed-size boxes and do not lay out
+  // again, so enlarged text gets clipped. There, show the page's text in a
+  // full-screen green reader of our own instead of restyling the page.
+  var reader = /(^|\.)(facebook|instagram|threads)\.(com|net)$/.test(location.hostname);
+  var k = 1.3;
+  try { k = parseFloat(localStorage.getItem('gbf-k')) || 1.3; } catch (x) {}
+  function save() { try { localStorage.setItem('gbf-k', k); } catch (x) {} }
+  var bs = 'all:initial;font:600 17px sans-serif;background:#1a3727;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+  if (reader) {
+    var R = 'gbf-reader', o = d.getElementById(R), h = d.documentElement;
+    if (o) { o.remove(); h.style.overflow = window.__gbfOv || ''; return; }
+    var txt = d.body.innerText.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    o = d.createElement('div'); o.id = R;
+    var body = d.createElement('div');
+    body.textContent = txt;
+    function fit() { body.style.fontSize = Math.round(18 * k) + 'px'; save(); }
+    o.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;overflow-y:auto;background:' + G + ';display:block';
+    body.style.cssText = 'all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:' + W + ';font-family:sans-serif;font-weight:600;line-height:1.9;letter-spacing:.04em;text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)';
+    var bar = d.createElement('div');
+    bar.style.cssText = 'all:initial;position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:2147483647';
+    [['A−', function () { k = Math.max(1, k - 0.15); fit(); }],
+     ['A＋', function () { k = Math.min(2.5, k + 0.15); fit(); }],
+     ['✕', function () { o.remove(); h.style.overflow = window.__gbfOv || ''; }]].forEach(function (b) {
+      var x = d.createElement('button'); x.textContent = b[0]; x.style.cssText = bs; x.onclick = b[1]; bar.appendChild(x);
+    });
+    o.appendChild(body); o.appendChild(bar); d.body.appendChild(o);
+    window.__gbfOv = h.style.overflow; h.style.overflow = 'hidden';
+    fit();
+    return;
+  }
 
   function off() {
-    var v = window.__gbfVP;
-    if (v) { if (v.old == null) v.m.remove(); else v.m.setAttribute('content', v.old); window.__gbfVP = null; }
     if (window.__gbfObs) { window.__gbfObs.disconnect(); window.__gbfObs = null; }
     var s = d.getElementById(S); if (s) s.remove();
     var b = d.getElementById(B); if (b) b.remove();
@@ -22,8 +45,6 @@
   }
   if (d.getElementById(S)) { off(); return; }
 
-  var k = 1.3;
-  try { k = parseFloat(localStorage.getItem('gbf-k')) || 1.3; } catch (x) {}
 
   // Backgrounds the stylesheet could not override (inline !important etc.)
   // become green; icons drawn with a CSS mask get the text colour instead.
@@ -37,19 +58,9 @@
     e.style.setProperty('background-color', want, 'important');
   }
   function sz(e, f) { e.style.setProperty('font-size', (f * k) + 'px', 'important'); }
-  function zoom() {
-    var v = window.__gbfVP;
-    if (!v) {
-      var m = d.querySelector('meta[name=viewport]'), old = m ? m.getAttribute('content') : null;
-      if (!m) { m = d.createElement('meta'); m.name = 'viewport'; d.head.appendChild(m); }
-      v = window.__gbfVP = { m: m, old: old, w: d.documentElement.clientWidth };
-    }
-    v.m.setAttribute('content', 'width=' + Math.round(v.w / k) + ', initial-scale=' + k.toFixed(2));
-  }
   function apply() {
-    if (noScale) zoom();
     d.querySelectorAll('[data-gbb]').forEach(function (e) { sz(e, e.dataset.gbb); });
-    try { localStorage.setItem('gbf-k', k); } catch (x) {}
+    save();
   }
   // New content (infinite scroll). Font sizes are measured with the parent
   // put back to its original size so relative sizes are not enlarged twice.
@@ -66,7 +77,7 @@
     items.forEach(function (r) {
       [r].concat([].slice.call(r.querySelectorAll('*'))).forEach(function (e) {
         paint(e);
-        if (noScale || e.dataset.gbb) return;
+        if (e.dataset.gbb) return;
         var f = parseFloat(getComputedStyle(e).fontSize);
         if (f) { e.dataset.gbo = e.style.fontSize; els.push([e, f]); }
       });
@@ -82,7 +93,7 @@
     'p,li,blockquote,dd,td{line-height:1.85!important;letter-spacing:.03em!important}' +
     'a,a *{color:#dcf1a8!important}' +
     '#gbf-bar{position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;gap:8px}' +
-    '#gbf-bar button{all:initial;font:600 17px sans-serif;background:#1a3727;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)}';
+    '#gbf-bar button{' + bs + '}';
   d.head.appendChild(st);
 
   var bar = d.createElement('div'); bar.id = B;
@@ -94,7 +105,6 @@
   d.body.appendChild(bar);
 
   grow([d.body]);
-  if (noScale) apply();
   window.__gbfObs = new MutationObserver(function (recs) {
     var roots = [];
     recs.forEach(function (r) {
