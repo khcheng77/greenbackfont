@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <title>護眼綠閱讀</title>
 <meta name="claude:search" content="一個簡單的閱讀頁面：貼上文字後，以較大的立體白字顯示在柔和的護眼綠底上。可調整字級，適合長時間在手機上閱讀文章，減少黑底白字造成的眼睛疲勞。">
 <style>
@@ -25,7 +25,7 @@
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "LXGW WenKai TC", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    font-family: "Huninn", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
     -webkit-text-size-adjust: 100%;
   }
   .wrap {
@@ -83,7 +83,7 @@
     font-size: var(--size);
     line-height: var(--line);
     letter-spacing: 0.04em;
-    font-weight: 600;
+    font-weight: 400;   /* 粉圓只有一種粗細，硬加粗會糊 */
     white-space: pre-wrap;
     word-break: break-word;
     color: var(--text);

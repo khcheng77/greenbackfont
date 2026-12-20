@@ -1,8 +1,8 @@
 // Offline support for the reading page. The page and its files are served
 // from the cache at once and refreshed from the network in the background,
 // so a new version shows up on the next launch.
-const CACHE = 'gbf-v2';
-const FONTS = 'gbf-fonts';
+const CACHE = 'gbf-v3';
+const FONTS = 'gbf-fonts-huninn';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -18,7 +18,7 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  // Google Fonts (the 霞鶩文楷 font): keep each piece once fetched, so it works offline.
+  // Google Fonts (the 粉圓 font): keep each piece once fetched, so it works offline.
   if (/^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(req.url)) {
     e.respondWith(caches.open(FONTS).then(async c => {
       const hit = await c.match(req);
