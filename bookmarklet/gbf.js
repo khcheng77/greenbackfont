@@ -11,13 +11,24 @@
   if (reader) {
     var R = 'gbf-reader', o = d.getElementById(R), h = d.documentElement;
     if (o) { o.remove(); h.style.overflow = window.__gbfOv || ''; return; }
-    var txt = d.body.innerText.replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+    // Selected text if any, else the whole page. Drop icon-font glyphs
+    // (private-use characters, shown as boxes) and lines that are only
+    // buttons, counters or timestamps.
+    var sel = String(getSelection()).trim();
+    var junk = /^(讚|說讚|回覆|留言|留言……|留言\.\.\.|撰寫留言.*|分享|傳送|加朋友|追蹤|來去逛逛|查看更多|顯示更多|查看翻譯|翻譯年糕|已編輯|作者|頭號粉絲|最相關|所有留言|贊助|[·•…]+|[\d,.\s]*[萬千KkMm]?)$/;
+    var when = /^(\d+\s*(秒|分鐘|分|小時|天|週|個月|年)(前)?|剛剛|昨天.*)$/;
+    var txt = (sel || d.body.innerText).split('\n').map(function (l) {
+      return l.replace(/[\uE000-\uF8FF\uFFFD]|[\uDB80-\uDBFF][\uDC00-\uDFFF]/g, '').replace(/\s+$/, '');
+    }).filter(function (l) {
+      var t = l.trim();
+      return !t || !(junk.test(t) || when.test(t));
+    }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
     o = d.createElement('div'); o.id = R;
     var body = d.createElement('div');
     body.textContent = txt;
     function fit() { body.style.fontSize = Math.round(18 * k) + 'px'; save(); }
     o.style.cssText = 'all:initial;position:fixed;inset:0;z-index:2147483647;overflow-y:auto;background:' + G + ';display:block';
-    body.style.cssText = 'all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:' + W + ';font-family:sans-serif;font-weight:600;line-height:1.9;letter-spacing:.04em;text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)';
+    body.style.cssText = 'all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:' + W + ';font-family:sans-serif;font-weight:600;line-height:1.75;letter-spacing:.04em;text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)';
     var bar = d.createElement('div');
     bar.style.cssText = 'all:initial;position:fixed;right:12px;bottom:12px;display:flex;gap:8px;z-index:2147483647';
     [['A−', function () { k = Math.max(1, k - 0.15); fit(); }],
