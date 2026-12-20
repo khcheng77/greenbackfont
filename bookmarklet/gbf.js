@@ -1,6 +1,7 @@
 (function () {
   var d = document, S = 'gbf-style', B = 'gbf-bar';
   function off() {
+    if (window.__gbfObs) { window.__gbfObs.disconnect(); window.__gbfObs = null; }
     var s = d.getElementById(S); if (s) s.remove();
     var b = d.getElementById(B); if (b) b.remove();
     d.querySelectorAll('[data-gbb]').forEach(function (e) {
@@ -14,6 +15,33 @@
     var f = parseFloat(getComputedStyle(e).fontSize);
     if (f) { e.dataset.gbb = f; e.dataset.gbo = e.style.fontSize; }
   });
+  // Scale elements that appear later (infinite scroll, e.g. Facebook).
+  // Measure them with the parent's font-size temporarily put back to its
+  // original value, so sizes relative to the parent are not enlarged twice.
+  function grow(roots) {
+    var items = [], parents = [];
+    roots.forEach(function (r) {
+      if (!r.isConnected || r.dataset.gbb || r.closest('#' + B)) return;
+      var p = r.parentElement;
+      if (p && p.dataset.gbb && parents.indexOf(p) < 0) parents.push(p);
+      items.push(r);
+    });
+    if (!items.length) return;
+    parents.forEach(function (p) { p.style.setProperty('font-size', p.dataset.gbb + 'px', 'important'); });
+    var els = [];
+    items.forEach(function (r) {
+      [r].concat([].slice.call(r.querySelectorAll('*'))).forEach(function (e) {
+        if (e.dataset.gbb) return;
+        var f = parseFloat(getComputedStyle(e).fontSize);
+        if (f) { e.dataset.gbo = e.style.fontSize; els.push([e, f]); }
+      });
+    });
+    parents.forEach(function (p) { p.style.setProperty('font-size', (p.dataset.gbb * k) + 'px', 'important'); });
+    els.forEach(function (x) {
+      x[0].dataset.gbb = x[1];
+      x[0].style.setProperty('font-size', (x[1] * k) + 'px', 'important');
+    });
+  }
   function apply() {
     d.querySelectorAll('[data-gbb]').forEach(function (e) {
       e.style.setProperty('font-size', (e.dataset.gbb * k) + 'px', 'important');
@@ -37,4 +65,12 @@
   });
   d.body.appendChild(bar);
   apply();
+  window.__gbfObs = new MutationObserver(function (recs) {
+    var roots = [];
+    recs.forEach(function (r) {
+      r.addedNodes.forEach(function (n) { if (n.nodeType === 1) roots.push(n); });
+    });
+    grow(roots);
+  });
+  window.__gbfObs.observe(d.body, { childList: true, subtree: true });
 })();
