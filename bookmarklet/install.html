@@ -4,86 +4,92 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>護眼綠一鍵書籤</title>
-<meta name="claude:search" content="安裝一個 Android Chrome 書籤小工具：在任何文章網頁點一下，就把整頁換成柔和的護眼綠底與放大的立體白字，不需要複製貼上。頁面有複製程式碼按鈕、一步步安裝說明和效果預覽。">
+<meta name="claude:search" content="安裝兩個 Android Chrome 書籤小工具：一般網站點一下就換成柔和的護眼綠底與放大的立體白字；Facebook 等網站則點選貼文，用全螢幕綠色閱讀畫面顯示。頁面有複製程式碼按鈕、一步步安裝說明和效果預覽。">
 <style>
-  :root { --g:#2e5a43; --gd:#1f4130; --ink:#1d2a22; --bg:#f4f7f2; }
+  :root { --g:#2e5a43; --ink:#1d2a22; --bg:#f4f7f2; }
   * { box-sizing:border-box; min-width:0; }
   body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.65 "Noto Sans TC","PingFang TC",system-ui,sans-serif; }
   header { background:var(--g); color:#f3f6ef; padding:28px 18px 24px; text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727; }
   header h1 { margin:0 0 6px; font-size:30px; line-height:1.2; }
   header p { margin:0; opacity:.9; }
   main { max-width:680px; margin:0 auto; padding:18px 16px 48px; }
-  h2 { font-size:21px; margin:28px 0 10px; }
+  h2 { font-size:21px; margin:30px 0 10px; }
+  h3 { font-size:18px; margin:18px 0 6px; }
   ol { padding-left:1.4em; margin:0; }
   li { margin-bottom:10px; }
   b.k { background:#e3ece4; padding:1px 7px; border-radius:6px; }
-  textarea { width:100%; height:96px; font:13px/1.4 monospace; border:1px solid #c5d3c8; border-radius:10px; padding:10px; background:#fff; color:#333; }
+  textarea { width:100%; height:80px; font:13px/1.4 monospace; border:1px solid #c5d3c8; border-radius:10px; padding:10px; background:#fff; color:#333; }
   button { font:inherit; font-weight:600; min-height:48px; padding:10px 18px; border-radius:12px; border:0; background:var(--g); color:#fff; cursor:pointer; }
   button:focus-visible { outline:3px solid #9cc7a9; outline-offset:2px; }
   .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
-  #msg { font-size:15px; color:var(--g); font-weight:600; }
+  .msg { font-size:15px; color:var(--g); font-weight:600; }
   .note { background:#fff; border-left:4px solid var(--g); padding:10px 14px; border-radius:8px; font-size:15px; }
-  .demo { background:#fff; border:1px solid #dde5df; border-radius:12px; padding:14px 16px; }
-  .demo h3 { margin:0 0 6px; font-size:18px; }
-  .demo p { margin:0; font-size:15px; }
+  .card { background:#fff; border:1px solid #dde5df; border-radius:14px; padding:14px 16px; margin-top:12px; }
+  .card h3 { margin-top:0; }
 </style>
 </head>
 <body>
 <header>
   <h1>護眼綠一鍵書籤</h1>
-  <p>在 Chrome 打開任何文章，點一下就變成綠底大白字。不用再複製貼上。</p>
+  <p>在 Chrome 看文章，點一下就變成綠底大白字，不用再複製貼上。</p>
 </header>
 <main>
-  <h2>第 1 步：複製程式碼</h2>
-  <textarea id="code" readonly>javascript:!function(){var t=document,e="gbf-style",n="gbf-bar",o="#2e5a43",a="#f3f6ef",r=/(^|\.)(facebook|instagram|threads)\.(com|net)$/.test(location.hostname),i=1.3;try{i=parseFloat(localStorage.getItem("gbf-k"))||1.3}catch(S){}function l(){try{localStorage.setItem("gbf-k",i)}catch(t){}}var d="all:initial;font:600 17px sans-serif;background:#1a3727;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)";if(r){if(window.__gbfQuit)return void window.__gbfQuit();var c=t.documentElement,p=null,s=[],f=null,b=/^(讚|說讚|回覆|留言|留言……|留言\.\.\.|撰寫留言.*|分享|傳送|加朋友|追蹤|來去逛逛|查看更多|顯示更多|查看翻譯|已編輯|作者|頭號粉絲|最相關|所有留言|贊助|[·•…]+|[\d,.\s]*[萬千KkMm]?)$/,u=/^(\d+\s*(秒|分鐘|分|小時|天|週|個月|年)(前)?|剛剛|昨天.*)$/;function g(e,n){var o=t.createElement("div");return o.style.cssText="all:initial;position:fixed;z-index:2147483647;display:flex;flex-wrap:wrap;gap:8px;align-items:center;"+n,e.forEach((function(e){var n=t.createElement(e[1]?"button":"span");n.textContent=e[0],n.style.cssText=e[1]?d:"all:initial;color:#fff;font:600 16px sans-serif;flex-basis:100%",e[1]&amp;&amp;(n.onclick=function(t){t.stopPropagation(),e[1]()}),o.appendChild(n)})),t.body.appendChild(o),o}function m(t){p&amp;&amp;(p.style.outline=p.dataset.gbol||""),p=t,t&amp;&amp;(t.dataset.gbol=t.style.outline,t.style.setProperty("outline","4px solid #ffd54a","important"))}function x(t){return(t.innerText||"").trim()}function y(e){if(!E.contains(e.target)){e.preventDefault(),e.stopImmediatePropagation();for(var n=e.target;n.parentElement&amp;&amp;n.parentElement!==t.body&amp;&amp;x(n).length&lt;40;)n=n.parentElement;s=[],m(n)}}function h(){if(p){for(var e=p,n=x(e);e.parentElement&amp;&amp;e.parentElement!==t.body&amp;&amp;x(e.parentElement)===n;)e=e.parentElement;e.parentElement&amp;&amp;e.parentElement!==t.body&amp;&amp;(s.push(p),m(e.parentElement))}}function w(){window.removeEventListener("click",y,!0),E&amp;&amp;(E.remove(),E=null),m(null)}function v(){w(),f&amp;&amp;(f.remove(),f=null),c.style.overflow=window.__gbfOv||"",window.__gbfQuit=null}var E=g([["點一下想看的貼文，黃框框住整篇後按「顯示」"],["大一點",h],["小一點",function(){s.length&amp;&amp;m(s.pop())}],["顯示",function(){var e=function(t){return t.split("\n").map((function(t){return t.replace(/[\uE000-\uF8FF\uFFFD]|[\uDB80-\uDBFF][\uDC00-\uDFFF]/g,"").replace(/\s*[·•]\s*(加朋友|追蹤)\s*$/,"").replace(/\s+$/,"")})).filter((function(t){var e=t.trim();return!e||!(b.test(e)||u.test(e))})).join("\n").replace(/\n{3,}/g,"\n\n").trim()}(p?p.innerText:t.body.innerText);w(),f=t.createElement("div");var n=t.createElement("div");function r(){n.style.fontSize=Math.round(18*i)+"px",l()}n.textContent=e||"（沒有抓到文字）",f.style.cssText="all:initial;position:fixed;inset:0;z-index:2147483646;overflow-y:auto;background:"+o+";display:block",n.style.cssText="all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:"+a+";font-family:sans-serif;font-weight:600;line-height:1.75;letter-spacing:.04em;text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)",f.appendChild(n),t.body.appendChild(f),f.appendChild(g([["A−",function(){i=Math.max(1,i-.15),r()}],["A＋",function(){i=Math.min(2.5,i+.15),r()}],["✕",v]],"right:12px;bottom:12px")),window.__gbfOv=c.style.overflow,c.style.overflow="hidden",r()}],["取消",v]],"left:0;right:0;bottom:0;padding:10px 12px 14px;background:#1a3727;box-shadow:0 -2px 10px rgba(0,0,0,.5)");return window.addEventListener("click",y,!0),void(window.__gbfQuit=v)}function k(){window.__gbfObs&amp;&amp;(window.__gbfObs.disconnect(),window.__gbfObs=null);var o=t.getElementById(e);o&amp;&amp;o.remove();var a=t.getElementById(n);a&amp;&amp;a.remove(),t.querySelectorAll("[data-gbb]").forEach((function(t){t.style.fontSize=t.dataset.gbo,delete t.dataset.gbb,delete t.dataset.gbo})),t.querySelectorAll("[data-gbc]").forEach((function(t){var e=t.dataset.gbc.split("|");t.style.setProperty("background-color",e[0],e[1]),delete t.dataset.gbc}))}if(t.getElementById(e))k();else{var g,_=t.createElement("style");_.id=e,_.textContent="html,body,body *:not(#gbf-bar):not(#gbf-bar *){background-color:"+o+"!important;color:"+a+"!important;border-color:rgba(255,255,255,.15)!important;box-shadow:none!important}body *:not(#gbf-bar):not(#gbf-bar *){text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)!important}p,li,blockquote,dd,td{line-height:1.85!important;letter-spacing:.03em!important}a,a *{color:#dcf1a8!important}#gbf-bar{position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;gap:8px}#gbf-bar button{"+d+"}",t.head.appendChild(_),(g=t.createElement("div")).id=n,[["A−",function(){i=Math.max(1,i-.15),F()}],["A＋",function(){i=Math.min(2.5,i+.15),F()}],["✕",k]].forEach((function(e){var n=t.createElement("button");n.textContent=e[0],n.onclick=e[1],g.appendChild(n)})),t.body.appendChild(g),h([t.body]),window.__gbfObs=new MutationObserver((function(t){var e=[];t.forEach((function(t){t.addedNodes.forEach((function(t){1===t.nodeType&amp;&amp;e.push(t)}))})),h(e)})),window.__gbfObs.observe(t.body,{childList:!0,subtree:!0})}function C(t,e){t.style.setProperty("font-size",e*i+"px","important")}function F(){t.querySelectorAll("[data-gbb]").forEach((function(t){C(t,t.dataset.gbb)})),l()}function h(t){var e=[],r=[],i=[];t.forEach((function(t){if(t.isConnected&amp;&amp;!t.closest("#"+n)){var o=t.parentElement;o&amp;&amp;o.dataset.gbb&amp;&amp;r.indexOf(o)&lt;0&amp;&amp;r.push(o),e.push(t)}})),e.length&amp;&amp;(r.forEach((function(t){t.style.setProperty("font-size",t.dataset.gbb+"px","important")})),e.forEach((function(t){[t].concat([].slice.call(t.querySelectorAll("*"))).forEach((function(t){if(function(t){if(null==t.dataset.gbc&amp;&amp;!t.closest("#"+n)){var e,r=getComputedStyle(t),i=r.webkitMaskImage||r.maskImage;i&amp;&amp;"none"!==i?e=a:"rgba(0, 0, 0, 0)"!==r.backgroundColor&amp;&amp;"rgb(46, 90, 67)"!==r.backgroundColor&amp;&amp;(e=o),e&amp;&amp;(t.dataset.gbc=t.style.getPropertyValue("background-color")+"|"+t.style.getPropertyPriority("background-color"),t.style.setProperty("background-color",e,"important"))}}(t),!t.dataset.gbb){var e=parseFloat(getComputedStyle(t).fontSize);e&amp;&amp;(t.dataset.gbo=t.style.fontSize,i.push([t,e]))}}))})),r.forEach((function(t){C(t,t.dataset.gbb)})),i.forEach((function(t){t[0].dataset.gbb=t[1],C(t[0],t[1])})))}}();</textarea>
-  <div class="row">
-    <button id="copy">複製程式碼</button>
-    <span id="msg" aria-live="polite"></span>
+  <h2>第 1 步：複製程式碼（共兩個）</h2>
+  <div class="card">
+    <h3>① 護眼綠：一般網站用</h3>
+    <textarea id="c1" readonly>javascript:!function(){var t=document,e="gbf-style",o="gbf-bar",a="#2e5a43",n="#f3f6ef",r=1.3;try{r=parseFloat(localStorage.getItem("gbf-k"))||1.3}catch(t){}function b(){window.__gbfObs&amp;&amp;(window.__gbfObs.disconnect(),window.__gbfObs=null);var a=t.getElementById(e);a&amp;&amp;a.remove();var n=t.getElementById(o);n&amp;&amp;n.remove(),t.querySelectorAll("[data-gbb]").forEach((function(t){t.style.fontSize=t.dataset.gbo,delete t.dataset.gbb,delete t.dataset.gbo})),t.querySelectorAll("[data-gbc]").forEach((function(t){var e=t.dataset.gbc.split("|");t.style.setProperty("background-color",e[0],e[1]),delete t.dataset.gbc}))}if(t.getElementById(e))b();else{var c=t.createElement("style");c.id=e,c.textContent="html,body,body *:not(#gbf-bar):not(#gbf-bar *){background-color:"+a+"!important;color:"+n+"!important;border-color:rgba(255,255,255,.15)!important;box-shadow:none!important}body *:not(#gbf-bar):not(#gbf-bar *){text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)!important}p,li,blockquote,dd,td{line-height:1.85!important;letter-spacing:.03em!important}a,a *{color:#dcf1a8!important}#gbf-bar{position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;gap:8px}#gbf-bar button{all:initial;font:600 17px sans-serif;background:#1a3727;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)}",t.head.appendChild(c);var d=t.createElement("div");d.id=o,[["A−",function(){r=Math.max(1,r-.15),l()}],["A＋",function(){r=Math.min(2.5,r+.15),l()}],["✕",b]].forEach((function(e){var o=t.createElement("button");o.textContent=e[0],o.onclick=e[1],d.appendChild(o)})),t.body.appendChild(d),f([t.body]),window.__gbfObs=new MutationObserver((function(t){var e=[];t.forEach((function(t){t.addedNodes.forEach((function(t){1===t.nodeType&amp;&amp;e.push(t)}))})),f(e)})),window.__gbfObs.observe(t.body,{childList:!0,subtree:!0})}function i(t,e){t.style.setProperty("font-size",e*r+"px","important")}function l(){t.querySelectorAll("[data-gbb]").forEach((function(t){i(t,t.dataset.gbb)})),function(){try{localStorage.setItem("gbf-k",r)}catch(t){}}()}function f(t){var e=[],r=[],b=[];t.forEach((function(t){if(t.isConnected&amp;&amp;!t.closest("#"+o)){var a=t.parentElement;a&amp;&amp;a.dataset.gbb&amp;&amp;r.indexOf(a)&lt;0&amp;&amp;r.push(a),e.push(t)}})),e.length&amp;&amp;(r.forEach((function(t){t.style.setProperty("font-size",t.dataset.gbb+"px","important")})),e.forEach((function(t){[t].concat([].slice.call(t.querySelectorAll("*"))).forEach((function(t){if(function(t){if(null==t.dataset.gbc&amp;&amp;!t.closest("#"+o)){var e,r=getComputedStyle(t),b=r.webkitMaskImage||r.maskImage;b&amp;&amp;"none"!==b?e=n:"rgba(0, 0, 0, 0)"!==r.backgroundColor&amp;&amp;"rgb(46, 90, 67)"!==r.backgroundColor&amp;&amp;(e=a),e&amp;&amp;(t.dataset.gbc=t.style.getPropertyValue("background-color")+"|"+t.style.getPropertyPriority("background-color"),t.style.setProperty("background-color",e,"important"))}}(t),!t.dataset.gbb){var e=parseFloat(getComputedStyle(t).fontSize);e&amp;&amp;(t.dataset.gbo=t.style.fontSize,b.push([t,e]))}}))})),r.forEach((function(t){i(t,t.dataset.gbb)})),b.forEach((function(t){t[0].dataset.gbb=t[1],i(t[0],t[1])})))}}();</textarea>
+    <div class="row"><button data-for="c1">複製程式碼</button><span class="msg" aria-live="polite"></span></div>
+  </div>
+  <div class="card">
+    <h3>② 護眼FB：Facebook、Instagram、Threads 用</h3>
+    <textarea id="c2" readonly>javascript:!function(){var e=document,t=1.3;try{t=parseFloat(localStorage.getItem("gbf-k"))||1.3}catch(e){}if(window.__gbfQuit)window.__gbfQuit();else{var n=e.documentElement,i=null,o=[],a=null,l=/^(讚|說讚|回覆|留言|留言……|留言\.\.\.|撰寫留言.*|分享|傳送|加朋友|追蹤|來去逛逛|查看更多|顯示更多|查看翻譯|已編輯|作者|頭號粉絲|最相關|所有留言|贊助|[·•…]+|[\d,.\s]*[萬千KkMm]?)$/,r=/^(\d+\s*(秒|分鐘|分|小時|天|週|個月|年)(前)?|剛剛|昨天.*)$/,p=d([["點一下想看的貼文，黃框框住整篇後按「顯示」"],["大一點",function(){if(i){for(var t=i,n=f(t);t.parentElement&amp;&amp;t.parentElement!==e.body&amp;&amp;f(t.parentElement)===n;)t=t.parentElement;t.parentElement&amp;&amp;t.parentElement!==e.body&amp;&amp;(o.push(i),s(t.parentElement))}}],["小一點",function(){o.length&amp;&amp;s(o.pop())}],["顯示",function(){var o=function(e){return e.split("\n").map((function(e){return e.replace(/[\uE000-\uF8FF\uFFFD]|[\uDB80-\uDBFF][\uDC00-\uDFFF]/g,"").replace(/\s*[·•]\s*(加朋友|追蹤)\s*$/,"").replace(/\s+$/,"")})).filter((function(e){var t=e.trim();return!t||!(l.test(t)||r.test(t))})).join("\n").replace(/\n{3,}/g,"\n\n").trim()}(i?i.innerText:e.body.innerText);u(),a=e.createElement("div");var p=e.createElement("div");function s(){p.style.fontSize=Math.round(18*t)+"px",function(){try{localStorage.setItem("gbf-k",t)}catch(e){}}()}p.textContent=o||"（沒有抓到文字）",a.style.cssText="all:initial;position:fixed;inset:0;z-index:2147483646;overflow-y:auto;background:#2e5a43;display:block",p.style.cssText="all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:#f3f6ef;font-family:sans-serif;font-weight:600;line-height:1.75;letter-spacing:.04em;text-shadow:1px 1px 0 #1d3d2c,2px 2px 0 #1a3727,3px 3px 4px rgba(0,0,0,.35)",a.appendChild(p),e.body.appendChild(a),a.appendChild(d([["A−",function(){t=Math.max(1,t-.15),s()}],["A＋",function(){t=Math.min(2.5,t+.15),s()}],["✕",x]],"right:12px;bottom:12px")),window.__gbfOv=n.style.overflow,n.style.overflow="hidden",s()}],["取消",x]],"left:0;right:0;bottom:0;padding:10px 12px 14px;background:#1a3727;box-shadow:0 -2px 10px rgba(0,0,0,.5)");window.addEventListener("click",c,!0),window.__gbfQuit=x}function d(t,n){var i=e.createElement("div");return i.style.cssText="all:initial;position:fixed;z-index:2147483647;display:flex;flex-wrap:wrap;gap:8px;align-items:center;"+n,t.forEach((function(t){var n=e.createElement(t[1]?"button":"span");n.textContent=t[0],n.style.cssText=t[1]?"all:initial;font:600 17px sans-serif;background:#1a3727;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)":"all:initial;color:#fff;font:600 16px sans-serif;flex-basis:100%",t[1]&amp;&amp;(n.onclick=function(e){e.stopPropagation(),t[1]()}),i.appendChild(n)})),e.body.appendChild(i),i}function s(e){i&amp;&amp;(i.style.outline=i.dataset.gbol||""),i=e,e&amp;&amp;(e.dataset.gbol=e.style.outline,e.style.setProperty("outline","4px solid #ffd54a","important"))}function f(e){return(e.innerText||"").trim()}function c(t){if(!p.contains(t.target)){t.preventDefault(),t.stopImmediatePropagation();for(var n=t.target;n.parentElement&amp;&amp;n.parentElement!==e.body&amp;&amp;f(n).length&lt;40;)n=n.parentElement;o=[],s(n)}}function u(){window.removeEventListener("click",c,!0),p&amp;&amp;(p.remove(),p=null),s(null)}function x(){u(),a&amp;&amp;(a.remove(),a=null),n.style.overflow=window.__gbfOv||"",window.__gbfQuit=null}}();</textarea>
+    <div class="row"><button data-for="c2">複製程式碼</button><span class="msg" aria-live="polite"></span></div>
   </div>
 
   <h2>第 2 步：在 Chrome 加成書籤</h2>
+  <p>兩個書籤各做一次：</p>
   <ol>
     <li>在 Chrome 隨便開一個網頁，點右上角 <b class="k">⋮</b>，再點 <b class="k">☆</b> 加入書籤。</li>
     <li>畫面下方會出現「已加入書籤」，點旁邊的 <b class="k">編輯</b>。<br>（錯過的話：<b class="k">⋮</b> → <b class="k">書籤</b> → 找到它 → 點右邊 <b class="k">⋮</b> → <b class="k">編輯</b>）</li>
-    <li><b>名稱</b>改成：<b class="k">護眼綠</b></li>
-    <li><b>網址</b>整個刪掉，長按貼上剛才複製的程式碼（開頭是 <code>javascript:</code>）。</li>
+    <li><b>名稱</b>改成 <b class="k">護眼綠</b>（第二個叫 <b class="k">護眼FB</b>）。</li>
+    <li><b>網址</b>整個刪掉，長按貼上對應的程式碼（開頭是 <code>javascript:</code>）。</li>
     <li>按左上角返回，自動儲存。</li>
   </ol>
+  <p class="note">已經有舊的「護眼綠」書籤的話，直接編輯它，把網址換成 ① 的新程式碼就好。</p>
 
-  <h2>第 3 步：以後怎麼用</h2>
+  <h2>一般網站：護眼綠</h2>
   <ol>
     <li>在 Chrome 打開想看的文章。</li>
     <li>點上面的<b>網址列</b>，輸入 <b class="k">護眼綠</b>。</li>
     <li>下拉清單會出現那個書籤（有星星圖示），<b>點它</b>，整頁就變綠底大白字。</li>
-    <li>右下角有 <b class="k">A−</b> <b class="k">A＋</b> 調整字級（會記住），<b class="k">✕</b> 還原。</li>
+    <li>右下角 <b class="k">A−</b> <b class="k">A＋</b> 調整字級（會記住），<b class="k">✕</b> 還原。往下捲出來的新內容也會自動變綠放大。</li>
   </ol>
-  <h2>在 Facebook 上</h2>
-  <p>FB 的字放大會被切掉，網頁版也不能選取文字，所以在 FB（還有 Instagram、Threads）上是「點選貼文」：</p>
+
+  <h2>Facebook：護眼FB</h2>
   <ol>
-    <li>長文先點「查看更多」展開，再點書籤。畫面下方會出現一排按鈕。</li>
+    <li>長文先點「查看更多」展開，再從網址列輸入 <b class="k">護眼FB</b> 點書籤。畫面下方會出現一排按鈕。</li>
     <li><b>點一下想看的貼文</b>，會出現黃框。</li>
     <li>框太小按 <b class="k">大一點</b>，太大按 <b class="k">小一點</b>，框住整篇後按 <b class="k">顯示</b>。</li>
     <li>就只會用綠底大白字顯示框裡的文字。<b class="k">A−</b> <b class="k">A＋</b> 調字級，<b class="k">✕</b> 回到 FB。</li>
   </ol>
-  <p class="note">沒點任何貼文就按「顯示」，會抓整頁的字（含廣告）。Chrome 設定裡的「文字縮放」保持 <b>100%</b>。</p>
-  <p class="note">要點下拉清單裡的書籤，不要直接按鍵盤的「前往」，不然會變成用 Google 搜尋「護眼綠」。<br>在 LINE、Facebook 裡打開的文章，先點右上角選「用 Chrome 開啟」，再照上面做。</p>
+  <p class="note">要點下拉清單裡的書籤，不要直接按鍵盤的「前往」，不然會變成用 Google 搜尋。<br>Chrome 設定裡的「文字縮放」保持 <b>100%</b>。<br>在 LINE 等 App 裡打開的文章，先選「用 Chrome 開啟」。</p>
 
   <h2>先看看效果</h2>
-  <div class="demo">
+  <div class="card">
     <h3>範例文章標題</h3>
-    <p>這是一段一般網頁的白底黑字。按下面的按鈕，會用同一段程式碼把這整個頁面變成護眼綠。</p>
+    <p style="margin:0;font-size:15px">這是一段一般網頁的白底黑字。按下面的按鈕，會用 ① 的程式碼把這整個頁面變成護眼綠。</p>
   </div>
   <div class="row"><button id="try">試試看</button></div>
 </main>
 <script>
 {
-  const code = document.getElementById('code'), msg = document.getElementById('msg');
-  document.getElementById('copy').addEventListener('click', async () => {
-    try { await navigator.clipboard.writeText(code.value); msg.textContent = '已複製！'; }
-    catch (e) { code.focus(); code.select(); msg.textContent = '請長按上面的框，選「全選」再「複製」。'; }
-  });
+  document.querySelectorAll('button[data-for]').forEach(b => b.addEventListener('click', async () => {
+    const t = document.getElementById(b.dataset.for), msg = b.nextElementSibling;
+    try { await navigator.clipboard.writeText(t.value); msg.textContent = '已複製！'; }
+    catch (e) { t.focus(); t.select(); msg.textContent = '請長按上面的框，選「全選」再「複製」。'; }
+  }));
   document.getElementById('try').addEventListener('click', () => {
-    new Function(code.value.replace(/^javascript:/, ''))();
+    new Function(document.getElementById('c1').value.replace(/^javascript:/, ''))();
   });
 }
 </script>
