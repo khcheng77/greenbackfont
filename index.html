@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2e5a43">
+<title>護眼綠閱讀</title>
+<style>
+  :root {
+    --bg: #2e5a43;          /* 柔和護眼綠，不刺眼 */
+    --bg-panel: #284f3b;
+    --text: #f3f6ef;        /* 略帶暖色的白，比純白柔和 */
+    --size: 22px;
+    --line: 1.9;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 16px 18px calc(40px + env(safe-area-inset-bottom));
+  }
+
+  /* 貼上區 */
+  .input-box {
+    background: var(--bg-panel);
+    border-radius: 14px;
+    padding: 12px;
+    margin-bottom: 14px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 110px;
+    resize: vertical;
+    background: rgba(0,0,0,0.15);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 16px;   /* 16px 以上可避免 iPhone 自動放大 */
+    line-height: 1.6;
+    outline: none;
+  }
+  textarea::placeholder { color: rgba(243,246,239,0.5); }
+
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  button {
+    background: rgba(255,255,255,0.12);
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  button:active { background: rgba(255,255,255,0.22); }
+  .size-label { font-size: 14px; opacity: 0.8; min-width: 48px; text-align: center; }
+  .spacer { flex: 1; }
+
+  /* 閱讀區：立體白字 */
+  .reader {
+    font-size: var(--size);
+    line-height: var(--line);
+    letter-spacing: 0.04em;
+    font-weight: 600;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text);
+    text-shadow:
+      1px 1px 0 #1d3d2c,
+      2px 2px 0 #1a3727,
+      3px 3px 4px rgba(0,0,0,0.35);
+  }
+  .reader:empty::before {
+    content: "把文章貼到上面，按「顯示」就會在這裡用大字閱讀。";
+    opacity: 0.55;
+    text-shadow: none;
+    font-weight: 400;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="input-box" id="inputBox">
+    <textarea id="src" placeholder="在這裡貼上想看的文字…"></textarea>
+    <div class="bar">
+      <button id="pasteBtn">📋 貼上</button>
+      <button id="showBtn">顯示</button>
+      <button id="clearBtn">清除</button>
+    </div>
+  </div>
+
+  <div class="bar" style="margin-bottom:16px">
+    <button id="smaller">A−</button>
+    <span class="size-label" id="sizeLabel">22</span>
+    <button id="bigger">A＋</button>
+    <span class="spacer"></span>
+    <button id="toggleBtn">收起輸入</button>
+  </div>
+
+  <div class="reader" id="reader"></div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const src = $('src'), reader = $('reader');
+  let size = parseInt(localStorage.getItem('gb-size')) || 22;
+
+  function applySize() {
+    document.documentElement.style.setProperty('--size', size + 'px');
+    $('sizeLabel').textContent = size;
+    localStorage.setItem('gb-size', size);
+  }
+  function show() {
+    reader.textContent = src.value.trim();
+    localStorage.setItem('gb-text', src.value);
+  }
+
+  $('showBtn').onclick = show;
+  src.addEventListener('input', show);           // 貼上後即時顯示
+  $('clearBtn').onclick = () => { src.value = ''; show(); src.focus(); };
+  $('pasteBtn').onclick = async () => {
+    try {
+      src.value = await navigator.clipboard.readText();
+      show();
+    } catch (e) {
+      src.focus();
+      alert('瀏覽器不允許直接讀取剪貼簿，請長按輸入框選「貼上」。');
+    }
+  };
+  $('bigger').onclick  = () => { size = Math.min(size + 2, 48); applySize(); };
+  $('smaller').onclick = () => { size = Math.max(size - 2, 14); applySize(); };
+  $('toggleBtn').onclick = () => {
+    const box = $('inputBox');
+    box.classList.toggle('hidden');
+    $('toggleBtn').textContent = box.classList.contains('hidden') ? '展開輸入' : '收起輸入';
+  };
+
+  // 記住上次的文字與字級
+  src.value = localStorage.getItem('gb-text') || '';
+  show();
+  applySize();
+</script>
+</body>
+</html>
