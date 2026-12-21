@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>護眼綠一鍵書籤</title>
-<meta name="claude:search" content="安裝兩個 Android Chrome 書籤小工具：一般網站點一下就換成柔和的護眼綠底與放大的米白字；Facebook 等網站則點選貼文，用全螢幕綠色閱讀畫面顯示。頁面有複製程式碼按鈕、一步步安裝說明和效果預覽。">
+<meta name="claude:search" content="安裝兩個書籤小工具（Android Chrome 與 iPhone Safari）：一般網站點一下就換成柔和的護眼綠底與放大的米白字；Facebook 等網站則點選貼文，用全螢幕綠色閱讀畫面顯示。頁面有複製程式碼按鈕、一步步安裝說明和效果預覽。">
 <style>
   :root { --g:#2e5a43; --ink:#1d2a22; --bg:#f4f7f2; }
   * { box-sizing:border-box; min-width:0; }
@@ -26,14 +26,24 @@
   .note { background:#fff; border-left:4px solid var(--g); padding:10px 14px; border-radius:8px; font-size:15px; }
   .card { background:#fff; border:1px solid #dde5df; border-radius:14px; padding:14px 16px; margin-top:12px; }
   .card h3 { margin-top:0; }
+  .os { display:flex; gap:8px; margin:6px 0 4px; }
+  .os button { flex:1; background:#e3ece4; color:var(--ink); }
+  .os button[aria-pressed=true] { background:var(--g); color:#fff; }
+  body[data-os=ios] .and, body[data-os=and] .ios { display:none; }
 </style>
 </head>
 <body>
 <header>
   <h1>護眼綠一鍵書籤</h1>
-  <p>在 Chrome 看文章，點一下就變成綠底大白字，不用再複製貼上。</p>
+  <p>在 Chrome 或 Safari 看文章，點一下就變成綠底大白字，不用再複製貼上。</p>
 </header>
 <main>
+  <p style="margin:6px 0 0;font-size:15px">你的手機：</p>
+  <div class="os" role="group" aria-label="手機類型">
+    <button type="button" data-os="and">Android（Chrome）</button>
+    <button type="button" data-os="ios">iPhone（Safari）</button>
+  </div>
+
   <h2>第 1 步：複製程式碼（共兩個）</h2>
   <div class="card">
     <h3>① 護眼綠：一般網站用</h3>
@@ -46,33 +56,45 @@
     <div class="row"><button data-for="c2">複製程式碼</button><span class="msg" aria-live="polite"></span></div>
   </div>
 
-  <h2>第 2 步：在 Chrome 加成書籤</h2>
+  <h2 class="and">第 2 步：在 Chrome 加成書籤</h2>
+  <h2 class="ios">第 2 步：在 Safari 加成書籤</h2>
   <p>兩個書籤各做一次：</p>
-  <ol>
+  <ol class="and">
     <li>在 Chrome 隨便開一個網頁，點右上角 <b class="k">⋮</b>，再點 <b class="k">☆</b> 加入書籤。</li>
     <li>畫面下方會出現「已加入書籤」，點旁邊的 <b class="k">編輯</b>。<br>（錯過的話：<b class="k">⋮</b> → <b class="k">書籤</b> → 找到它 → 點右邊 <b class="k">⋮</b> → <b class="k">編輯</b>）</li>
     <li><b>名稱</b>改成 <b class="k">護眼綠</b>（第二個叫 <b class="k">護眼FB</b>）。</li>
     <li><b>網址</b>整個刪掉，長按貼上對應的程式碼（開頭是 <code>javascript:</code>）。</li>
     <li>按左上角返回，自動儲存。</li>
   </ol>
+  <ol class="ios">
+    <li>在 Safari 隨便開一個網頁，點 <b class="k">分享</b>（方框加向上箭頭），選 <b class="k">加入書籤</b>，按 <b class="k">儲存</b>。<br>（新版 iOS 的分享按鈕可能在網址列旁的 <b class="k">⋯</b> 裡）</li>
+    <li>點 <b class="k">書籤</b>（打開的書本圖示），再點右下角 <b class="k">編輯</b>。</li>
+    <li>點剛才加入的那個書籤，<b>名稱</b>改成 <b class="k">護眼綠</b>（第二個叫 <b class="k">護眼FB</b>）。</li>
+    <li>下面的<b>網址</b>整個刪掉，長按貼上對應的程式碼（開頭是 <code>javascript:</code>）。</li>
+    <li>按 <b class="k">完成</b>。</li>
+  </ol>
   <p class="note">已經有舊的「護眼綠」書籤的話，直接編輯它，把網址換成 ① 的新程式碼就好。</p>
 
   <h2>一般網站：護眼綠</h2>
   <ol>
-    <li>在 Chrome 打開想看的文章。</li>
-    <li>點上面的<b>網址列</b>，輸入 <b class="k">護眼綠</b>。</li>
-    <li>下拉清單會出現那個書籤（有星星圖示），<b>點它</b>，整頁就變綠底大白字。</li>
+    <li class="and">在 Chrome 打開想看的文章。</li>
+    <li class="and">點上面的<b>網址列</b>，輸入 <b class="k">護眼綠</b>。</li>
+    <li class="and">下拉清單會出現那個書籤（有星星圖示），<b>點它</b>，整頁就變綠底大白字。</li>
+    <li class="ios">在 Safari 打開想看的文章。</li>
+    <li class="ios">點 <b class="k">書籤</b>（書本圖示），點 <b class="k">護眼綠</b>，整頁就變綠底大白字。</li>
     <li>右下角 <b class="k">A−</b> <b class="k">A＋</b> 調整字級（會記住），<b class="k">✕</b> 還原。往下捲出來的新內容也會自動變綠放大。</li>
   </ol>
 
   <h2>Facebook：護眼FB</h2>
   <ol>
-    <li>長文先點「查看更多」展開，再從網址列輸入 <b class="k">護眼FB</b> 點書籤。畫面下方會出現一排按鈕。</li>
+    <li class="ios">用 Safari 打開 <b>m.facebook.com</b>（FB 網頁版）並登入。</li>
+    <li>長文先點「查看更多」展開，再<span class="and">從網址列輸入 <b class="k">護眼FB</b> 點書籤</span><span class="ios">點 <b class="k">書籤</b> → <b class="k">護眼FB</b></span>。畫面下方會出現一排按鈕。</li>
     <li><b>點一下想看的貼文</b>，會出現黃框。</li>
     <li>框太小按 <b class="k">大一點</b>，太大按 <b class="k">小一點</b>，框住整篇後按 <b class="k">顯示</b>。</li>
     <li>就只會用綠底大白字顯示框裡的文字。<b class="k">A−</b> <b class="k">A＋</b> 調字級，<b class="k">✕</b> 回到 FB。</li>
   </ol>
-  <p class="note">要點下拉清單裡的書籤，不要直接按鍵盤的「前往」，不然會變成用 Google 搜尋。<br>Chrome 設定裡的「文字縮放」保持 <b>100%</b>。<br>在 LINE 等 App 裡打開的文章，先選「用 Chrome 開啟」。</p>
+  <p class="note and">要點下拉清單裡的書籤，不要直接按鍵盤的「前往」，不然會變成用 Google 搜尋。<br>Chrome 設定裡的「文字縮放」保持 <b>100%</b>。<br>在 LINE 等 App 裡打開的文章，先選「用 Chrome 開啟」。</p>
+  <p class="note ios">在 LINE 等 App 裡打開的文章，先選「用 Safari 開啟」，才能點書籤。</p>
 
   <h2>先看看效果</h2>
   <div class="card">
@@ -83,9 +105,18 @@
 
   <h2>在 LINE 或其他 App 看文章</h2>
   <p>App 裡不能用書籤：長按文字「複製」，再貼到<a href="https://khcheng77.github.io/greenbackfont/">護眼綠閱讀頁</a>。</p>
+  <p class="and">把閱讀頁安裝成 App 後，在 LINE 長按訊息 → <b class="k">分享</b> → <b class="k">護眼綠</b>，就能直接閱讀，不用複製貼上。安裝：用 Chrome 打開閱讀頁 → <b class="k">⋮</b> → <b class="k">安裝應用程式</b>。</p>
+  <p class="ios">可以把閱讀頁加到主畫面：用 Safari 打開閱讀頁 → <b class="k">分享</b> → <b class="k">加入主畫面</b>。（iPhone 不支援從 LINE 直接分享過來，還是要複製貼上。）</p>
 </main>
 <script>
 {
+  const setOS = os => {
+    document.body.dataset.os = os;
+    document.querySelectorAll('.os button').forEach(b => b.setAttribute('aria-pressed', b.dataset.os === os));
+  };
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  setOS(isIOS ? 'ios' : 'and');
+  document.querySelectorAll('.os button').forEach(b => b.addEventListener('click', () => setOS(b.dataset.os)));
   document.querySelectorAll('button[data-for]').forEach(b => b.addEventListener('click', async () => {
     const t = document.getElementById(b.dataset.for), msg = b.nextElementSibling;
     try { await navigator.clipboard.writeText(t.value); msg.textContent = '已複製！'; }

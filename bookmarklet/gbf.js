@@ -3,7 +3,7 @@
   var k = 1.3;
   try { k = parseFloat(localStorage.getItem('gbf-k')) || 1.3; } catch (x) {}
   function save() { try { localStorage.setItem('gbf-k', k); } catch (x) {} }
-  var bs = 'all:initial;font:600 17px sans-serif;background:#10231a;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)';
+  var bs = 'all:initial;font:600 17px sans-serif;background:rgba(16,35,26,.45);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 15px';
   function off() {
     if (window.__gbfObs) { window.__gbfObs.disconnect(); window.__gbfObs = null; }
     if (window.__gbfUp) { removeEventListener('scroll', window.__gbfUp); window.__gbfUp = null; }
