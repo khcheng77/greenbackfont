@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1f3d2e">
+<title>護眼綠閱讀</title>
+<script>
+  // GitHub Pages shows this page for any address it cannot find. An iPhone
+  // shortcut set up slightly differently can send the text as part of the
+  // path (e.g. /greenbackfont/%3Ftext%3D... or /greenbackfont/<text>) instead
+  // of ?text=. Recover the text and open the reading page with it.
+  (function () {
+    var base = '/greenbackfont/';
+    var p = location.pathname;
+    if (p.indexOf(base) !== 0) return;
+    var rest = p.slice(base.length) + location.search + location.hash;
+    if (!rest) return;
+    var text = rest;
+    try { text = decodeURIComponent(rest); } catch (e) {}
+    text = text.replace(/^index\.html/, '').replace(/^\?/, '').replace(/^text=/, '');
+    if (!text.trim()) return;
+    location.replace(base + '?text=' + encodeURIComponent(text));
+  })();
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+         background: #1f3d2e; color: #d8e0d3; font: 18px/1.6 system-ui, sans-serif; text-align: center; padding: 24px; box-sizing: border-box; }
+  a { color: #d8e0d3; }
+</style>
+</head>
+<body>
+  <p>找不到這個頁面。<br><a href="/greenbackfont/">回到護眼綠閱讀頁</a></p>
+</body>
+</html>
