@@ -18,9 +18,9 @@
     if (!rest) return;
     var text = rest;
     try { text = decodeURIComponent(rest); } catch (e) {}
-    text = text.replace(/^index\.html/, '').replace(/^\?/, '').replace(/^text=/, '');
+    text = text.replace(/^index\.html/, '').replace(/^\?/, '').replace(/^(text|t)=/, '');
     if (!text.trim()) return;
-    location.replace(base + '?text=' + encodeURIComponent(text));
+    location.replace(base + '?t=' + encodeURIComponent(text));
   })();
 </script>
 <style>
