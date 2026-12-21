@@ -179,8 +179,9 @@
     .filter((v, i, a) => !a.some((w, j) => j !== i && w.length > v.length && w.includes(v)))
     .filter((v, i, a) => a.indexOf(v) === i);
   // iPhone 捷徑用 ?t=：後面全部都是文字（文字裡的 & + # 不會被拆開或變成空白）
-  if (location.search.startsWith('?t=')) {
-    const raw = location.search.slice(3) + location.hash;
+  // #t= 放在 # 後面的文字不會送到伺服器，所以再長都可以
+  if (location.hash.startsWith('#t=') || location.search.startsWith('?t=')) {
+    const raw = location.hash.startsWith('#t=') ? location.hash.slice(3) : location.search.slice(3) + location.hash;
     let t = raw;
     try { t = decodeURIComponent(raw); } catch (e) {}
     shared = t.trim() ? [t.trim()] : [];

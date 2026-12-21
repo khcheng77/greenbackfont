@@ -112,14 +112,15 @@
     <p>做一個捷徑，就不用自己貼上：在其他 App 選取文字 → <b class="k">分享…</b> → <b class="k">護眼綠</b>；或是先<b>複製</b>文字，再點主畫面上的捷徑，它會自動讀取剪貼簿裡的文字。</p>
     <ol>
       <li>打開「<b>捷徑</b>」App，點右上角 <b class="k">＋</b> 新增捷徑。</li>
-      <li>加入動作「<b>文字</b>」，內容輸入：<br><code id="sc-url">https://khcheng77.github.io/greenbackfont/?t=</code> <button type="button" data-copy="sc-url" style="min-height:36px;padding:4px 12px;font-size:15px">複製</button><br>再在 <code>=</code> 後面點一下，從鍵盤上方選「<b>捷徑輸入</b>」。</li>
-      <li>加入動作「<b>URL 編碼</b>」（輸入會自動是上一步的「文字」）。</li>
+      <li>加入動作「<b>URL 編碼</b>」，確認它是「編碼 <b>捷徑輸入</b>」。</li>
+      <li>加入動作「<b>文字</b>」，內容輸入：<br><code id="sc-url">https://khcheng77.github.io/greenbackfont/#t=</code> <button type="button" data-copy="sc-url" style="min-height:36px;padding:4px 12px;font-size:15px">複製</button><br>游標放在最後的 <code>=</code> 後面，插入上一步的結果「<b>URL 編碼的文字</b>」：鍵盤上方的變數列找得到就直接點；找不到就點變數列裡的「<b>選取變數</b>」，再點畫面上「URL 編碼」那個動作。<br>（注意：要插入的是藍色的「URL 編碼的文字」，<b>不是</b>「捷徑輸入」。）</li>
       <li>加入動作「<b>打開 URL</b>」。</li>
+      <li>確認三個動作由上到下是：<b>URL 編碼 → 文字 → 打開 URL</b>（長按可以拖動調整順序）。</li>
       <li>把捷徑名稱改成 <b class="k">護眼綠</b>。</li>
       <li>點下方 <b class="k">ⓘ</b>：打開「<b>在分享表單中顯示</b>」；接收類型只勾「<b>文字</b>」；「<b>如果沒有輸入</b>」選「<b>取得剪貼板</b>」。</li>
       <li>想從主畫面點：在 <b class="k">ⓘ</b> 裡選「<b>加入主畫面</b>」。</li>
     </ol>
-    <p class="note">捷徑會用 Safari 打開閱讀頁（iPhone 不能讓捷徑直接打開主畫面上的網頁 App），顯示效果一樣。LINE 的分享選單可能沒有捷徑，就用「複製 → 點捷徑」。選項名稱依 iOS 版本可能略有不同（例如「剪貼簿」）。</p>
+    <p class="note">捷徑會用 Safari 打開閱讀頁（iPhone 不能讓捷徑直接打開主畫面上的網頁 App），顯示效果一樣。LINE 的分享選單可能沒有捷徑，就用「複製 → 點捷徑」。文字放在網址的 <code>#</code> 後面，不會送到伺服器，再長的文章也可以。選項名稱依 iOS 版本可能略有不同（例如「剪貼簿」）。</p>
     <p>也可以把閱讀頁本身加到主畫面：用 Safari 打開閱讀頁 → <b class="k">分享</b> → <b class="k">加入主畫面</b>。</p>
   </div>
 </main>
