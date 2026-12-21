@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>護眼綠一鍵書籤</title>
-<meta name="claude:search" content="安裝兩個書籤小工具（Android Chrome 與 iPhone Safari）：一般網站點一下就換成柔和的護眼綠底與放大的米白字；Facebook 等網站則點選貼文，用全螢幕綠色閱讀畫面顯示。頁面有複製程式碼按鈕、一步步安裝說明和效果預覽。">
+<title>護眼綠使用說明</title>
+<meta name="claude:search" content="護眼綠的完整使用說明，分 Android 與 iPhone：把閱讀頁安裝成 App（PWA）、把 LINE 等 App 的文字送進閱讀頁（Android 分享、iPhone 捷徑）、安裝與使用一鍵書籤（一般網站與 Facebook），以及常見問題。有複製程式碼按鈕與效果預覽。">
 <style>
   :root { --g:#2e5a43; --ink:#1d2a22; --bg:#f4f7f2; }
   * { box-sizing:border-box; min-width:0; }
@@ -27,6 +27,9 @@
   .card { background:#fff; border:1px solid #dde5df; border-radius:14px; padding:14px 16px; margin-top:12px; }
   .card h3 { margin-top:0; }
   code { overflow-wrap:anywhere; }
+  nav.toc { display:flex; flex-wrap:wrap; gap:6px 14px; margin:14px 0 0; font-size:15px; }
+  nav.toc a { color:var(--g); font-weight:600; }
+  h2 { scroll-margin-top:12px; }
   .os { display:flex; gap:8px; margin:6px 0 4px; }
   .os button { flex:1; background:#e3ece4; color:var(--ink); }
   .os button[aria-pressed=true] { background:var(--g); color:#fff; }
@@ -35,8 +38,8 @@
 </head>
 <body>
 <header>
-  <h1>護眼綠一鍵書籤</h1>
-  <p>在 Chrome 或 Safari 看文章，點一下就變成綠底大白字，不用再複製貼上。</p>
+  <h1>護眼綠使用說明</h1>
+  <p>柔和的護眼綠底、放大的米白字。閱讀頁 App、從其他 App 送文字過來、一鍵書籤，Android 和 iPhone 都能用。</p>
 </header>
 <main>
   <p style="margin:6px 0 0;font-size:15px">你的手機：</p>
@@ -44,8 +47,54 @@
     <button type="button" data-os="and">Android（Chrome）</button>
     <button type="button" data-os="ios">iPhone（Safari）</button>
   </div>
+  <nav class="toc"><a href="#app">1. 安裝閱讀頁 App</a><a href="#send">2. 把文字送進來</a><a href="#bm">3. 一鍵書籤</a><a href="#faq">4. 常見問題</a></nav>
 
-  <h2>第 1 步：複製程式碼（共兩個）</h2>
+  <h2 id="app">1. 安裝閱讀頁 App</h2>
+  <p>閱讀頁網址：<a href="https://khcheng77.github.io/greenbackfont/">khcheng77.github.io/greenbackfont</a>。安裝成 App 後，主畫面會有綠色書本圖示，全螢幕打開、離線也能用。</p>
+  <ol class="and">
+    <li>用 <b>Chrome</b> 打開上面的網址。<br>（如果是在 LINE、FB 等 App 裡點開的，左上角是 ✕：先點右上角 <b class="k">⋮</b> → <b class="k">在 Chrome 中開啟</b>，不然無法安裝。）</li>
+    <li>點右上角 <b class="k">⋮</b> → <b class="k">安裝應用程式</b>（或「加到主畫面」），再按 <b class="k">安裝</b>。<br>頁面上出現「安裝 App」按鈕的話，直接按它也可以。</li>
+    <li>主畫面出現綠色書本圖示的「<b>護眼綠</b>」就完成了。</li>
+  </ol>
+  <p class="note and">請選「<b>安裝</b>」，不要選「建立捷徑」：建立捷徑不是 App，分享選單裡也不會有「護眼綠」。</p>
+  <ol class="ios">
+    <li>用 <b>Safari</b> 打開上面的網址。</li>
+    <li>點 <b class="k">分享</b>（方框加向上箭頭；新版 iOS 可能在網址列旁的 <b class="k">⋯</b> 裡）。</li>
+    <li>往下滑，選 <b class="k">加入主畫面</b>。有「以網頁 App 打開」的選項就打開它，再按 <b class="k">加入</b>。</li>
+    <li>主畫面出現綠色書本圖示的「<b>護眼綠</b>」就完成了。</li>
+  </ol>
+  <h3>App 裡怎麼用</h3>
+  <ul>
+    <li>長按輸入框「貼上」文字，下面就會用大字顯示；按「收起輸入」只留文章。</li>
+    <li><b class="k">A−</b> <b class="k">A＋</b> 調整字級，會記住上次的文字和字級。</li>
+    <li>往下捲之後，右下角有半透明的 <b class="k">↑</b>，點一下回到最上面。</li>
+  </ul>
+
+  <h2 id="send">2. 把 LINE 等 App 的文字送進來</h2>
+  <div class="and">
+    <p>裝好 App 後，Android 的分享選單會出現「護眼綠」：</p>
+    <ol>
+      <li>在 LINE 長按訊息（或在其他 App 選取文字），選 <b class="k">分享</b>。</li>
+      <li>在分享選單裡選 <b class="k">護眼綠</b>（沒看到就往右滑或按「更多」）。</li>
+      <li>App 打開後直接用大字顯示那段文字，輸入框會自動收起。</li>
+    </ol>
+  </div>
+  <div class="ios">
+    <p>iPhone 的分享選單不會出現網頁 App，所以用「<b>捷徑</b>」：複製文字後點主畫面的捷徑，或選取文字 → <b class="k">分享…</b> → <b class="k">護眼綠</b>。長文章也可以。</p>
+    <ol>
+      <li>打開「<b>捷徑</b>」App，點右上角 <b class="k">＋</b>，把名稱改成 <b class="k">護眼綠</b>。</li>
+      <li>加入動作「<b>URL 編碼</b>」，確認它是「編碼 <b>捷徑輸入</b>」。</li>
+      <li>加入動作「<b>文字</b>」，內容輸入：<br><code id="sc-url">https://khcheng77.github.io/greenbackfont/#t=</code> <button type="button" data-copy="sc-url" style="min-height:36px;padding:4px 12px;font-size:15px">複製</button><br>游標放在最後的 <code>=</code> 後面，插入上一步的結果「<b>URL 編碼的文字</b>」：變數列找得到就直接點；找不到就點「<b>選取變數</b>」，再點畫面上「URL 編碼」那個動作。（要插入的<b>不是</b>「捷徑輸入」。）</li>
+      <li>加入動作「<b>打開 URL</b>」。</li>
+      <li>確認三個動作由上到下是：<b>URL 編碼 → 文字 → 打開 URL</b>（長按可以拖動）。</li>
+      <li>點下方 <b class="k">ⓘ</b>：打開「<b>在分享表單中顯示</b>」；接收類型只勾「<b>文字</b>」；「<b>如果沒有輸入</b>」選「<b>取得剪貼板</b>」。</li>
+      <li>在 <b class="k">ⓘ</b> 裡選「<b>加入主畫面</b>」，方便一鍵打開。</li>
+    </ol>
+    <p class="note">第一次執行如果問「是否允許打開網址」，選「一律允許」。捷徑會用 Safari 打開閱讀頁（iPhone 不能讓捷徑直接打開主畫面的網頁 App），顯示效果一樣。LINE 的分享選單可能沒有捷徑，就用「複製 → 點捷徑」。</p>
+  </div>
+
+  <h2 id="bm">3. 一鍵書籤：在瀏覽器裡看網頁</h2>
+  <p>在 <span class="and">Chrome</span><span class="ios">Safari</span> 看網頁時，點書籤就把整頁變成護眼綠。有兩個：</p>
   <div class="card">
     <h3>① 護眼綠：一般網站用</h3>
     <textarea id="c1" readonly>javascript:!function(){var t=document,e="gbf-style",o="gbf-bar",n="#1f3d2e",a="#d8e0d3",r=1.3;try{r=parseFloat(localStorage.getItem("gbf-k"))||1.3}catch(t){}function i(){window.__gbfObs&amp;&amp;(window.__gbfObs.disconnect(),window.__gbfObs=null),window.__gbfUp&amp;&amp;(removeEventListener("scroll",window.__gbfUp),window.__gbfUp=null);var n=t.getElementById(e);n&amp;&amp;n.remove();var a=t.getElementById(o);a&amp;&amp;a.remove(),t.querySelectorAll("[data-gbb]").forEach((function(t){t.style.fontSize=t.dataset.gbo,delete t.dataset.gbb,delete t.dataset.gbo})),t.querySelectorAll("[data-gbc]").forEach((function(t){var e=t.dataset.gbc.split("|");t.style.setProperty("background-color",e[0],e[1]),delete t.dataset.gbc}))}if(t.getElementById(e))i();else{var c=t.createElement("style");c.id=e,c.textContent="html,body,body *:not(#gbf-bar):not(#gbf-bar *){background-color:"+n+"!important;color:"+a+"!important;border-color:rgba(255,255,255,.15)!important;box-shadow:none!important}body *:not(#gbf-bar):not(#gbf-bar *),body *::before,body *::after{text-shadow:none!important}p,li,blockquote,dd,td{line-height:1.45!important;letter-spacing:.03em!important}a,a *{color:#c3d99a!important}#gbf-bar{position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;gap:8px}#gbf-bar button{all:initial;font:600 17px sans-serif;background:rgba(16,35,26,.45);color:rgba(255,255,255,.85);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:10px 15px}",t.head.appendChild(c);var d=t.createElement("div");d.id=o,[["A−",function(){r=Math.max(1,r-.15),s()}],["A＋",function(){r=Math.min(2.5,r+.15),s()}],["✕",i]].forEach((function(e){var o=t.createElement("button");o.textContent=e[0],o.onclick=e[1],d.appendChild(o)}));var l=t.createElement("button");l.textContent="↑",l.style.cssText="position:absolute;right:0;bottom:62px;width:46px;height:46px;padding:0;border-radius:50%;text-align:center;line-height:44px;font-size:22px;opacity:0;pointer-events:none;transition:opacity .2s",l.onclick=function(){scrollTo({top:0,behavior:"smooth"})},d.appendChild(l),window.__gbfUp=function(){var t=scrollY&gt;.8*innerHeight;l.style.opacity=t?1:0,l.style.pointerEvents=t?"auto":"none"},addEventListener("scroll",window.__gbfUp,{passive:!0}),t.body.appendChild(d),g([t.body]),window.__gbfObs=new MutationObserver((function(t){var e=[];t.forEach((function(t){t.addedNodes.forEach((function(t){1===t.nodeType&amp;&amp;e.push(t)}))})),g(e)})),window.__gbfObs.observe(t.body,{childList:!0,subtree:!0})}function b(t,e){t.style.setProperty("font-size",e*r+"px","important")}function s(){t.querySelectorAll("[data-gbb]").forEach((function(t){b(t,t.dataset.gbb)})),function(){try{localStorage.setItem("gbf-k",r)}catch(t){}}()}function g(t){var e=[],r=[],i=[];t.forEach((function(t){if(t.isConnected&amp;&amp;!t.closest("#"+o)){var n=t.parentElement;n&amp;&amp;n.dataset.gbb&amp;&amp;r.indexOf(n)&lt;0&amp;&amp;r.push(n),e.push(t)}})),e.length&amp;&amp;(r.forEach((function(t){t.style.setProperty("font-size",t.dataset.gbb+"px","important")})),e.forEach((function(t){[t].concat([].slice.call(t.querySelectorAll("*"))).forEach((function(t){if(function(t){if(null==t.dataset.gbc&amp;&amp;!t.closest("#"+o)){var e,r=getComputedStyle(t),i=r.webkitMaskImage||r.maskImage;i&amp;&amp;"none"!==i?e=a:"rgba(0, 0, 0, 0)"!==r.backgroundColor&amp;&amp;"rgb(31, 61, 46)"!==r.backgroundColor&amp;&amp;(e=n),e&amp;&amp;(t.dataset.gbc=t.style.getPropertyValue("background-color")+"|"+t.style.getPropertyPriority("background-color"),t.style.setProperty("background-color",e,"important"))}}(t),!t.dataset.gbb){var e=parseFloat(getComputedStyle(t).fontSize);e&amp;&amp;(t.dataset.gbo=t.style.fontSize,i.push([t,e]))}}))})),r.forEach((function(t){b(t,t.dataset.gbb)})),i.forEach((function(t){t[0].dataset.gbb=t[1],b(t[0],t[1])})))}}();</textarea>
@@ -57,72 +106,56 @@
     <div class="row"><button data-for="c2">複製程式碼</button><span class="msg" aria-live="polite"></span></div>
   </div>
 
-  <h2 class="and">第 2 步：在 Chrome 加成書籤</h2>
-  <h2 class="ios">第 2 步：在 Safari 加成書籤</h2>
-  <p>兩個書籤各做一次：</p>
+  <h3>加成書籤（兩個各做一次）</h3>
   <ol class="and">
+    <li>按上面的「複製程式碼」。</li>
     <li>在 Chrome 隨便開一個網頁，點右上角 <b class="k">⋮</b>，再點 <b class="k">☆</b> 加入書籤。</li>
-    <li>畫面下方會出現「已加入書籤」，點旁邊的 <b class="k">編輯</b>。<br>（錯過的話：<b class="k">⋮</b> → <b class="k">書籤</b> → 找到它 → 點右邊 <b class="k">⋮</b> → <b class="k">編輯</b>）</li>
-    <li><b>名稱</b>改成 <b class="k">護眼綠</b>（第二個叫 <b class="k">護眼FB</b>）。</li>
-    <li><b>網址</b>整個刪掉，長按貼上對應的程式碼（開頭是 <code>javascript:</code>）。</li>
+    <li>畫面下方出現「已加入書籤」時點 <b class="k">編輯</b>（錯過的話：<b class="k">⋮</b> → <b class="k">書籤</b> → 找到它 → 右邊 <b class="k">⋮</b> → <b class="k">編輯</b>）。</li>
+    <li><b>名稱</b>改成 <b class="k">護眼綠</b>（第二個叫 <b class="k">護眼FB</b>）；<b>網址</b>整個刪掉，長按貼上程式碼（開頭是 <code>javascript:</code>）。</li>
     <li>按左上角返回，自動儲存。</li>
   </ol>
   <ol class="ios">
-    <li>在 Safari 隨便開一個網頁，點 <b class="k">分享</b>（方框加向上箭頭），選 <b class="k">加入書籤</b>，按 <b class="k">儲存</b>。<br>（新版 iOS 的分享按鈕可能在網址列旁的 <b class="k">⋯</b> 裡）</li>
-    <li>點 <b class="k">書籤</b>（打開的書本圖示），再點右下角 <b class="k">編輯</b>。</li>
-    <li>點剛才加入的那個書籤，<b>名稱</b>改成 <b class="k">護眼綠</b>（第二個叫 <b class="k">護眼FB</b>）。</li>
-    <li>下面的<b>網址</b>整個刪掉，長按貼上對應的程式碼（開頭是 <code>javascript:</code>）。</li>
+    <li>按上面的「複製程式碼」。</li>
+    <li>在 Safari 隨便開一個網頁，點 <b class="k">分享</b> → <b class="k">加入書籤</b> → <b class="k">儲存</b>。</li>
+    <li>點 <b class="k">書籤</b>（打開的書本圖示）→ 右下角 <b class="k">編輯</b> → 點剛才的書籤。</li>
+    <li><b>名稱</b>改成 <b class="k">護眼綠</b>（第二個叫 <b class="k">護眼FB</b>）；<b>網址</b>整個刪掉，長按貼上程式碼（開頭是 <code>javascript:</code>）。</li>
     <li>按 <b class="k">完成</b>。</li>
   </ol>
-  <p class="note">已經有舊的「護眼綠」書籤的話，直接編輯它，把網址換成 ① 的新程式碼就好。</p>
+  <p class="note">書籤的程式碼存在手機裡，這一頁更新後不會自動更新：要用新版，就重新複製、編輯書籤把網址換掉。</p>
 
-  <h2>一般網站：護眼綠</h2>
+  <h3>一般網站：護眼綠</h3>
   <ol>
-    <li class="and">在 Chrome 打開想看的文章。</li>
-    <li class="and">點上面的<b>網址列</b>，輸入 <b class="k">護眼綠</b>。</li>
-    <li class="and">下拉清單會出現那個書籤（有星星圖示），<b>點它</b>，整頁就變綠底大白字。</li>
-    <li class="ios">在 Safari 打開想看的文章。</li>
-    <li class="ios">點 <b class="k">書籤</b>（書本圖示），點 <b class="k">護眼綠</b>，整頁就變綠底大白字。</li>
-    <li>右下角 <b class="k">A−</b> <b class="k">A＋</b> 調整字級（會記住），<b class="k">✕</b> 還原。往下捲出來的新內容也會自動變綠放大。</li>
+    <li class="and">在 Chrome 打開文章，點<b>網址列</b>輸入 <b class="k">護眼綠</b>，點下拉清單裡的書籤（有星星圖示）。</li>
+    <li class="ios">在 Safari 打開文章，點 <b class="k">書籤</b> → <b class="k">護眼綠</b>。</li>
+    <li>整頁變綠底大字。右下角 <b class="k">A−</b> <b class="k">A＋</b> 調字級（會記住），<b class="k">↑</b> 回到最上面，<b class="k">✕</b> 還原。往下捲出來的新內容也會自動變綠放大。</li>
   </ol>
 
-  <h2>Facebook：護眼FB</h2>
+  <h3>Facebook：護眼FB</h3>
   <ol>
-    <li class="ios">用 Safari 打開 <b>m.facebook.com</b>（FB 網頁版）並登入。</li>
-    <li>長文先點「查看更多」展開，再<span class="and">從網址列輸入 <b class="k">護眼FB</b> 點書籤</span><span class="ios">點 <b class="k">書籤</b> → <b class="k">護眼FB</b></span>。畫面下方會出現一排按鈕。</li>
-    <li><b>點一下想看的貼文</b>，會出現黃框。</li>
-    <li>框太小按 <b class="k">大一點</b>，太大按 <b class="k">小一點</b>，框住整篇後按 <b class="k">顯示</b>。</li>
-    <li>就只會用綠底大白字顯示框裡的文字。<b class="k">A−</b> <b class="k">A＋</b> 調字級，<b class="k">✕</b> 回到 FB。</li>
+    <li>用<span class="and"> Chrome </span><span class="ios"> Safari </span>開 <b>m.facebook.com</b>（FB 網頁版）並登入；長文先點「查看更多」展開。</li>
+    <li class="and">點網址列輸入 <b class="k">護眼FB</b>，點書籤。</li>
+    <li class="ios">點 <b class="k">書籤</b> → <b class="k">護眼FB</b>。</li>
+    <li>畫面下方出現一排按鈕。<b>點一下想看的貼文</b>，會出現黃框；框太小按 <b class="k">大一點</b>，太大按 <b class="k">小一點</b>，框住整篇後按 <b class="k">顯示</b>。</li>
+    <li>只用綠底大字顯示那篇貼文。<b class="k">A−</b> <b class="k">A＋</b> 調字級，<b class="k">↑</b> 回到最上面，<b class="k">✕</b> 回到 FB。</li>
   </ol>
-  <p class="note and">要點下拉清單裡的書籤，不要直接按鍵盤的「前往」，不然會變成用 Google 搜尋。<br>Chrome 設定裡的「文字縮放」保持 <b>100%</b>。<br>在 LINE 等 App 裡打開的文章，先選「用 Chrome 開啟」。</p>
-  <p class="note ios">在 LINE 等 App 裡打開的文章，先選「用 Safari 開啟」，才能點書籤。</p>
 
-  <h2>先看看效果</h2>
+  <h3>先看看效果</h3>
   <div class="card">
-    <h3>範例文章標題</h3>
-    <p style="margin:0;font-size:15px">這是一段一般網頁的白底黑字。按下面的按鈕，會用 ① 的程式碼把這整個頁面變成護眼綠。</p>
+    <p style="margin:0;font-size:15px">這是一段一般網頁的白底黑字。按下面的按鈕，會用 ① 的程式碼把這整個頁面變成護眼綠（再按右下角 ✕ 還原）。</p>
   </div>
   <div class="row"><button id="try">試試看</button></div>
 
-  <h2>在 LINE 或其他 App 看文章</h2>
-  <p>App 裡不能用書籤：長按文字「複製」，再貼到<a href="https://khcheng77.github.io/greenbackfont/">護眼綠閱讀頁</a>。</p>
-  <p class="and">把閱讀頁安裝成 App 後，在 LINE 長按訊息 → <b class="k">分享</b> → <b class="k">護眼綠</b>，就能直接閱讀，不用複製貼上。安裝：用 Chrome 打開閱讀頁 → <b class="k">⋮</b> → <b class="k">安裝應用程式</b>。</p>
-  <div class="ios">
-    <h3>iPhone：用「捷徑」一鍵打開</h3>
-    <p>做一個捷徑，就不用自己貼上：在其他 App 選取文字 → <b class="k">分享…</b> → <b class="k">護眼綠</b>；或是先<b>複製</b>文字，再點主畫面上的捷徑，它會自動讀取剪貼簿裡的文字。</p>
-    <ol>
-      <li>打開「<b>捷徑</b>」App，點右上角 <b class="k">＋</b> 新增捷徑。</li>
-      <li>加入動作「<b>URL 編碼</b>」，確認它是「編碼 <b>捷徑輸入</b>」。</li>
-      <li>加入動作「<b>文字</b>」，內容輸入：<br><code id="sc-url">https://khcheng77.github.io/greenbackfont/#t=</code> <button type="button" data-copy="sc-url" style="min-height:36px;padding:4px 12px;font-size:15px">複製</button><br>游標放在最後的 <code>=</code> 後面，插入上一步的結果「<b>URL 編碼的文字</b>」：鍵盤上方的變數列找得到就直接點；找不到就點變數列裡的「<b>選取變數</b>」，再點畫面上「URL 編碼」那個動作。<br>（注意：要插入的是藍色的「URL 編碼的文字」，<b>不是</b>「捷徑輸入」。）</li>
-      <li>加入動作「<b>打開 URL</b>」。</li>
-      <li>確認三個動作由上到下是：<b>URL 編碼 → 文字 → 打開 URL</b>（長按可以拖動調整順序）。</li>
-      <li>把捷徑名稱改成 <b class="k">護眼綠</b>。</li>
-      <li>點下方 <b class="k">ⓘ</b>：打開「<b>在分享表單中顯示</b>」；接收類型只勾「<b>文字</b>」；「<b>如果沒有輸入</b>」選「<b>取得剪貼板</b>」。</li>
-      <li>想從主畫面點：在 <b class="k">ⓘ</b> 裡選「<b>加入主畫面</b>」。</li>
-    </ol>
-    <p class="note">捷徑會用 Safari 打開閱讀頁（iPhone 不能讓捷徑直接打開主畫面上的網頁 App），顯示效果一樣。LINE 的分享選單可能沒有捷徑，就用「複製 → 點捷徑」。文字放在網址的 <code>#</code> 後面，不會送到伺服器，再長的文章也可以。選項名稱依 iOS 版本可能略有不同（例如「剪貼簿」）。</p>
-    <p>也可以把閱讀頁本身加到主畫面：用 Safari 打開閱讀頁 → <b class="k">分享</b> → <b class="k">加入主畫面</b>。</p>
-  </div>
+  <h2 id="faq">4. 常見問題</h2>
+  <ul>
+    <li><b>App 改版後看起來沒變？</b> 打開 App 兩次：第一次在背景下載新版，第二次才顯示。</li>
+    <li class="and"><b>顯示「無法安裝這個應用程式」？</b> 你在其他 App 的內建瀏覽器裡（左上角是 ✕）。點 <b class="k">⋮</b> → <b class="k">在 Chrome 中開啟</b> 再安裝。</li>
+    <li class="and"><b>點書籤變成 Google 搜尋？</b> 要點網址列下拉清單裡的書籤，不要按鍵盤的「前往」。</li>
+    <li class="and"><b>FB 的字被切掉？</b> Chrome 設定 → 無障礙設定 → 「文字縮放」保持 <b>100%</b>，FB 請用「護眼FB」。</li>
+    <li class="ios"><b>捷徑打開後顯示 404 或空白？</b> 檢查三個動作的順序是「URL 編碼 → 文字 → 打開 URL」，而且文字裡插入的是「URL 編碼的文字」。</li>
+    <li class="ios"><b>分享選單裡沒有「護眼綠」？</b> 分享選單最下面點「編輯動作」把它加進來；LINE 就用「複製 → 點捷徑」。</li>
+    <li><b>在 LINE 裡點開的網頁不能用書籤？</b> 先選「用<span class="and"> Chrome </span><span class="ios"> Safari </span>開啟」，再點書籤。</li>
+    <li><b>有些網站點了書籤沒反應？</b> 少數網站會擋書籤，這時複製文字，貼到閱讀頁 App。</li>
+  </ul>
 </main>
 <script>
 {
