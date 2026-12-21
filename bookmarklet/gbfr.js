@@ -85,6 +85,16 @@
       ['A＋', function () { k = Math.min(2.5, k + 0.15); fit(); }],
       ['✕', quit]
     ], 'right:12px;bottom:12px'));
+    // Back-to-top arrow above the buttons; shows once scrolled down a screen.
+    var up = d.createElement('button');
+    up.textContent = '↑';
+    up.style.cssText = bs + ';position:fixed;right:12px;bottom:76px;width:46px;height:46px;padding:0;border-radius:50%;text-align:center;line-height:44px;font-size:22px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2147483647';
+    up.onclick = function () { o.scrollTo({ top: 0, behavior: 'smooth' }); };
+    o.appendChild(up);
+    o.addEventListener('scroll', function () {
+      var on = o.scrollTop > innerHeight * 0.8;
+      up.style.opacity = on ? 1 : 0; up.style.pointerEvents = on ? 'auto' : 'none';
+    });
     window.__gbfOv = h.style.overflow; h.style.overflow = 'hidden';
     fit();
   }
