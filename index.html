@@ -98,6 +98,23 @@
   .hidden { display: none; }
   .foot { margin-top: 48px; font-size: 15px; opacity: 0.75; }
   .foot a { color: var(--text); }
+
+  /* 回到最上面 */
+  #topBtn {
+    position: fixed;
+    right: calc(16px + env(safe-area-inset-right));
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    width: 44px; height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(16,35,26,0.85);
+    border: 1px solid rgba(255,255,255,0.18);
+    opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  #topBtn.show { opacity: 1; pointer-events: auto; }
+  #topBtn svg { width: 20px; height: 20px; }
 </style>
 </head>
 <body>
@@ -120,6 +137,8 @@
   </div>
 
   <div class="reader" id="reader"></div>
+
+  <button id="topBtn" aria-label="回到最上面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
   <p class="foot"><a href="https://khcheng77.github.io/greenbackfont/bookmarklet/install.html">在 Chrome 看網頁？用一鍵書籤 →</a></p>
 </div>
@@ -182,6 +201,16 @@
     installEvt = null; $('installBtn').classList.add('hidden');
   };
   addEventListener('appinstalled', () => $('installBtn').classList.add('hidden'));
+
+  // 往下捲超過一個畫面高度，才顯示「回到最上面」
+  const topBtn = $('topBtn');
+  const onScroll = () => topBtn.classList.toggle('show', scrollY > innerHeight * 0.8);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  topBtn.onclick = () => scrollTo({
+    top: 0,
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  });
 </script>
 </body>
 </html>
