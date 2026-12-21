@@ -26,6 +26,7 @@
   .note { background:#fff; border-left:4px solid var(--g); padding:10px 14px; border-radius:8px; font-size:15px; }
   .card { background:#fff; border:1px solid #dde5df; border-radius:14px; padding:14px 16px; margin-top:12px; }
   .card h3 { margin-top:0; }
+  code { overflow-wrap:anywhere; }
   .os { display:flex; gap:8px; margin:6px 0 4px; }
   .os button { flex:1; background:#e3ece4; color:var(--ink); }
   .os button[aria-pressed=true] { background:var(--g); color:#fff; }
@@ -106,7 +107,21 @@
   <h2>在 LINE 或其他 App 看文章</h2>
   <p>App 裡不能用書籤：長按文字「複製」，再貼到<a href="https://khcheng77.github.io/greenbackfont/">護眼綠閱讀頁</a>。</p>
   <p class="and">把閱讀頁安裝成 App 後，在 LINE 長按訊息 → <b class="k">分享</b> → <b class="k">護眼綠</b>，就能直接閱讀，不用複製貼上。安裝：用 Chrome 打開閱讀頁 → <b class="k">⋮</b> → <b class="k">安裝應用程式</b>。</p>
-  <p class="ios">可以把閱讀頁加到主畫面：用 Safari 打開閱讀頁 → <b class="k">分享</b> → <b class="k">加入主畫面</b>。（iPhone 不支援從 LINE 直接分享過來，還是要複製貼上。）</p>
+  <div class="ios">
+    <h3>iPhone：用「捷徑」一鍵打開</h3>
+    <p>做一個捷徑，就不用自己貼上：在其他 App 選取文字 → <b class="k">分享…</b> → <b class="k">護眼綠</b>；或是先<b>複製</b>文字，再點主畫面上的捷徑，它會自動讀取剪貼簿裡的文字。</p>
+    <ol>
+      <li>打開「<b>捷徑</b>」App，點右上角 <b class="k">＋</b> 新增捷徑。</li>
+      <li>加入動作「<b>URL 編碼</b>」（輸入會自動是「捷徑輸入」）。</li>
+      <li>加入動作「<b>文字</b>」，內容輸入：<br><code id="sc-url">https://khcheng77.github.io/greenbackfont/?text=</code> <button type="button" data-copy="sc-url" style="min-height:36px;padding:4px 12px;font-size:15px">複製</button><br>再在 <code>=</code> 後面點一下，從鍵盤上方選變數「<b>URL 編碼的文字</b>」。</li>
+      <li>加入動作「<b>打開 URL</b>」。</li>
+      <li>把捷徑名稱改成 <b class="k">護眼綠</b>。</li>
+      <li>點下方 <b class="k">ⓘ</b>：打開「<b>在分享表單中顯示</b>」；接收類型只勾「<b>文字</b>」；「<b>如果沒有輸入</b>」選「<b>取得剪貼板</b>」。</li>
+      <li>想從主畫面點：在 <b class="k">ⓘ</b> 裡選「<b>加入主畫面</b>」。</li>
+    </ol>
+    <p class="note">捷徑會用 Safari 打開閱讀頁（iPhone 不能讓捷徑直接打開主畫面上的網頁 App），顯示效果一樣。LINE 的分享選單可能沒有捷徑，就用「複製 → 點捷徑」。選項名稱依 iOS 版本可能略有不同（例如「剪貼簿」）。</p>
+    <p>也可以把閱讀頁本身加到主畫面：用 Safari 打開閱讀頁 → <b class="k">分享</b> → <b class="k">加入主畫面</b>。</p>
+  </div>
 </main>
 <script>
 {
@@ -117,6 +132,10 @@
   const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   setOS(isIOS ? 'ios' : 'and');
   document.querySelectorAll('.os button').forEach(b => b.addEventListener('click', () => setOS(b.dataset.os)));
+  document.querySelectorAll('button[data-copy]').forEach(b => b.addEventListener('click', async () => {
+    const t = document.getElementById(b.dataset.copy).textContent;
+    try { await navigator.clipboard.writeText(t); b.textContent = '已複製'; } catch (e) { b.textContent = '請長按網址複製'; }
+  }));
   document.querySelectorAll('button[data-for]').forEach(b => b.addEventListener('click', async () => {
     const t = document.getElementById(b.dataset.for), msg = b.nextElementSibling;
     try { await navigator.clipboard.writeText(t.value); msg.textContent = '已複製！'; }
