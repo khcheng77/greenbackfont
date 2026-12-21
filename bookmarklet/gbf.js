@@ -6,6 +6,7 @@
   var bs = 'all:initial;font:600 17px sans-serif;background:#10231a;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:10px 15px;box-shadow:0 2px 8px rgba(0,0,0,.4)';
   function off() {
     if (window.__gbfObs) { window.__gbfObs.disconnect(); window.__gbfObs = null; }
+    if (window.__gbfUp) { removeEventListener('scroll', window.__gbfUp); window.__gbfUp = null; }
     var s = d.getElementById(S); if (s) s.remove();
     var b = d.getElementById(B); if (b) b.remove();
     d.querySelectorAll('[data-gbb]').forEach(function (e) {
@@ -75,6 +76,17 @@
    ['✕', off]].forEach(function (b) {
     var x = d.createElement('button'); x.textContent = b[0]; x.onclick = b[1]; bar.appendChild(x);
   });
+  // Back-to-top arrow above the buttons; shows once scrolled down a screen.
+  var up = d.createElement('button');
+  up.textContent = '↑';
+  up.style.cssText = 'position:absolute;right:0;bottom:62px;width:46px;height:46px;padding:0;border-radius:50%;text-align:center;line-height:44px;font-size:22px;opacity:0;pointer-events:none;transition:opacity .2s';
+  up.onclick = function () { scrollTo({ top: 0, behavior: 'smooth' }); };
+  bar.appendChild(up);
+  window.__gbfUp = function () {
+    var on = scrollY > innerHeight * 0.8;
+    up.style.opacity = on ? 1 : 0; up.style.pointerEvents = on ? 'auto' : 'none';
+  };
+  addEventListener('scroll', window.__gbfUp, { passive: true });
   d.body.appendChild(bar);
 
   grow([d.body]);
