@@ -70,12 +70,35 @@
     '#gbf-bar button{' + bs + '}';
   d.head.appendChild(st);
 
+  // Drag the button row by its ⠿ handle (it can cover a site's own buttons);
+  // the position is remembered per site. Top stays below 62px so the ↑ arrow
+  // above the row stays on screen.
+  function drag(b, hd) {
+    function put(x, y) {
+      var r = b.getBoundingClientRect();
+      b.style.left = Math.max(0, Math.min(innerWidth - r.width, x)) + 'px';
+      b.style.top = Math.max(62, Math.min(innerHeight - r.height, y)) + 'px';
+      b.style.right = b.style.bottom = 'auto';
+    }
+    try { var p = JSON.parse(localStorage.getItem('gbf-pos')); if (p) put(p[0], p[1]); } catch (x) {}
+    hd.onpointerdown = function (e) {
+      e.preventDefault();
+      var r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      hd.setPointerCapture(e.pointerId);
+      hd.onpointermove = function (e) { put(e.clientX - dx, e.clientY - dy); };
+      hd.onpointerup = function () {
+        hd.onpointermove = null;
+        try { localStorage.setItem('gbf-pos', JSON.stringify([parseFloat(b.style.left), parseFloat(b.style.top)])); } catch (x) {}
+      };
+    };
+  }
   var bar = d.createElement('div'); bar.id = B;
-  [['A−', function () { k = Math.max(1, k - 0.15); apply(); }],
+  [['⠿'], ['A−', function () { k = Math.max(1, k - 0.15); apply(); }],
    ['A＋', function () { k = Math.min(2.5, k + 0.15); apply(); }],
    ['✕', off]].forEach(function (b) {
     var x = d.createElement('button'); x.textContent = b[0]; x.onclick = b[1]; bar.appendChild(x);
   });
+  var hd = bar.firstChild; hd.style.touchAction = 'none';
   // Back-to-top arrow above the buttons; shows once scrolled down a screen.
   var up = d.createElement('button');
   up.textContent = '↑';
@@ -88,6 +111,7 @@
   };
   addEventListener('scroll', window.__gbfUp, { passive: true });
   d.body.appendChild(bar);
+  drag(bar, hd);
 
   grow([d.body]);
   window.__gbfObs = new MutationObserver(function (recs) {

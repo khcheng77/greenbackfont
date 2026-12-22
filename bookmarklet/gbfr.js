@@ -22,6 +22,28 @@
       return !x || !(junk.test(x) || when.test(x));
     }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
+  // Drag the button row by its ⠿ handle (it can cover a site's own buttons);
+  // the position is remembered per site. Top stays below 62px so the ↑ arrow
+  // above the row stays on screen.
+  function drag(b, hd) {
+    function put(x, y) {
+      var r = b.getBoundingClientRect();
+      b.style.left = Math.max(0, Math.min(innerWidth - r.width, x)) + 'px';
+      b.style.top = Math.max(62, Math.min(innerHeight - r.height, y)) + 'px';
+      b.style.right = b.style.bottom = 'auto';
+    }
+    try { var p = JSON.parse(localStorage.getItem('gbf-pos')); if (p) put(p[0], p[1]); } catch (x) {}
+    hd.onpointerdown = function (e) {
+      e.preventDefault();
+      var r = b.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
+      hd.setPointerCapture(e.pointerId);
+      hd.onpointermove = function (e) { put(e.clientX - dx, e.clientY - dy); };
+      hd.onpointerup = function () {
+        hd.onpointermove = null;
+        try { localStorage.setItem('gbf-pos', JSON.stringify([parseFloat(b.style.left), parseFloat(b.style.top)])); } catch (x) {}
+      };
+    };
+  }
   function bar(items, css) {
     var b = d.createElement('div');
     b.style.cssText = 'all:initial;position:fixed;z-index:2147483647;display:flex;flex-wrap:wrap;gap:8px;align-items:center;' + css;
@@ -80,17 +102,21 @@
     body.style.cssText = 'all:initial;display:block;padding:20px 18px 96px;white-space:pre-wrap;word-break:break-word;color:' + W + ';font-family:sans-serif;font-weight:600;line-height:1.75;letter-spacing:.04em';
     o.appendChild(body);
     d.body.appendChild(o);
-    o.appendChild(bar([
+    var rb = bar([
+      ['⠿', function () {}],
       ['A−', function () { k = Math.max(1, k - 0.15); fit(); }],
       ['A＋', function () { k = Math.min(2.5, k + 0.15); fit(); }],
       ['✕', quit]
-    ], 'right:12px;bottom:12px'));
+    ], 'right:12px;bottom:12px');
+    o.appendChild(rb);
+    rb.firstChild.style.touchAction = 'none';
     // Back-to-top arrow above the buttons; shows once scrolled down a screen.
     var up = d.createElement('button');
     up.textContent = '↑';
-    up.style.cssText = bs + ';position:fixed;right:12px;bottom:76px;width:46px;height:46px;padding:0;border-radius:50%;text-align:center;line-height:44px;font-size:22px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:2147483647';
+    up.style.cssText = bs + ';position:absolute;right:0;bottom:62px;width:46px;height:46px;padding:0;border-radius:50%;text-align:center;line-height:44px;font-size:22px;opacity:0;pointer-events:none;transition:opacity .2s';
     up.onclick = function () { o.scrollTo({ top: 0, behavior: 'smooth' }); };
-    o.appendChild(up);
+    rb.appendChild(up);
+    drag(rb, rb.firstChild);
     o.addEventListener('scroll', function () {
       var on = o.scrollTop > innerHeight * 0.8;
       up.style.opacity = on ? 1 : 0; up.style.pointerEvents = on ? 'auto' : 'none';
