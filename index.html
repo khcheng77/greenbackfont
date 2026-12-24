@@ -189,8 +189,8 @@
     store.set('gb-text', src.value);
   }
 
-  // 看過的文章：最近 5 篇存在這支手機裡，可以回頭看
-  const HMAX = 5;
+  // 看過的文章：最近 10 篇存在這支手機裡，可以回頭看
+  const HMAX = 10;
   let hist = [];
   try { hist = JSON.parse(store.get('gb-hist')) || []; } catch (e) {}
   let editing = false, timer = 0;
@@ -218,7 +218,7 @@
     box.textContent = '';
     if (!hist.length) {
       const e = document.createElement('div'); e.className = 'empty';
-      e.textContent = '還沒有紀錄。看過的文章會自動存最近 5 篇在這支手機裡。';
+      e.textContent = '還沒有紀錄。看過的文章會自動存最近 10 篇在這支手機裡。';
       box.appendChild(e); return;
     }
     hist.forEach((h, i) => {

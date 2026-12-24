@@ -1,7 +1,7 @@
 // Offline support for the reading page. The page and its files are served
 // from the cache at once and refreshed from the network in the background,
 // so a new version shows up on the next launch.
-const CACHE = 'gbf-v12';
+const CACHE = 'gbf-v13';
 const FONTS = 'gbf-fonts-huninn';
 const SHELL = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png'];
 
