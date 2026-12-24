@@ -115,6 +115,24 @@
   }
   #topBtn.show { opacity: 1; pointer-events: auto; }
   #topBtn svg { width: 20px; height: 20px; }
+
+  /* 看過的文章 */
+  #histBox {
+    background: var(--bg-panel);
+    border-radius: 14px;
+    padding: 8px;
+    margin-bottom: 16px;
+  }
+  #histBox .item {
+    display: block; width: 100%; text-align: left;
+    background: none; border: 0; border-radius: 10px;
+    padding: 10px 10px; font-size: 16px; line-height: 1.4;
+  }
+  #histBox .item + .item { border-top: 1px solid rgba(255,255,255,0.08); border-radius: 0; }
+  #histBox .item.cur { background: rgba(255,255,255,0.1); border-radius: 10px; }
+  #histBox .ttl { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #histBox .meta { display: block; font-size: 13px; opacity: 0.6; margin-top: 2px; }
+  #histBox .empty { padding: 10px; opacity: 0.6; font-size: 15px; }
 </style>
 </head>
 <body>
@@ -132,9 +150,12 @@
     <span class="size-label" id="sizeLabel">22</span>
     <button id="bigger">A＋</button>
     <span class="spacer"></span>
-    <button id="toggleBtn">收起輸入</button>
+    <button id="histBtn">看過的</button>
+    <button id="toggleBtn">收起</button>
     <button id="installBtn" class="hidden">安裝 App</button>
   </div>
+
+  <div id="histBox" class="hidden"></div>
 
   <div class="reader" id="reader"></div>
 
@@ -159,15 +180,70 @@
     store.set('gb-text', src.value);
   }
 
-  $('showBtn').onclick = show;
-  src.addEventListener('input', show);           // 貼上後即時顯示
-  $('clearBtn').onclick = () => { src.value = ''; show(); src.focus(); };
+  // 看過的文章：最近 5 篇存在這支手機裡，可以回頭看
+  const HMAX = 5;
+  let hist = [];
+  try { hist = JSON.parse(store.get('gb-hist')) || []; } catch (e) {}
+  let editing = false, timer = 0;
+  function commit(fresh) {
+    clearTimeout(timer);
+    const t = src.value.trim();
+    if (!t) return;
+    // 一邊打字一邊修改時，只更新同一篇，不會每個字都存一篇
+    if (editing && !fresh && hist[0]) hist.shift();
+    hist = hist.filter(h => h.t !== t);
+    hist.unshift({ t, at: Date.now() });
+    hist = hist.slice(0, HMAX);
+    editing = true;
+    store.set('gb-hist', JSON.stringify(hist));
+    renderHist();
+  }
+  function when(at) {
+    const d = new Date(at), n = new Date(), p = x => String(x).padStart(2, '0');
+    const hm = p(d.getHours()) + ':' + p(d.getMinutes());
+    return d.toDateString() === n.toDateString() ? '今天 ' + hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
+  }
+  function renderHist() {
+    const box = $('histBox'), now = src.value.trim();
+    $('histBtn').textContent = '看過的' + (hist.length ? ' (' + hist.length + ')' : '');
+    box.textContent = '';
+    if (!hist.length) {
+      const e = document.createElement('div'); e.className = 'empty';
+      e.textContent = '還沒有紀錄。看過的文章會自動存最近 5 篇在這支手機裡。';
+      box.appendChild(e); return;
+    }
+    hist.forEach(h => {
+      const b = document.createElement('button');
+      b.className = 'item' + (h.t === now ? ' cur' : '');
+      const t = document.createElement('span'); t.className = 'ttl';
+      t.textContent = h.t.split('\n').find(l => l.trim()).trim().slice(0, 60);
+      const m = document.createElement('span'); m.className = 'meta';
+      m.textContent = when(h.at) + ' · ' + h.t.length + ' 字' + (h.t === now ? ' · 正在看' : '');
+      b.append(t, m);
+      b.onclick = () => {
+        src.value = h.t; show(); editing = false;
+        $('histBox').classList.add('hidden');
+        renderHist();
+        scrollTo(0, 0);
+      };
+      box.appendChild(b);
+    });
+  }
+  $('histBtn').onclick = () => { renderHist(); $('histBox').classList.toggle('hidden'); };
+
+  $('showBtn').onclick = () => { show(); commit(); };
+  src.addEventListener('paste', () => { editing = false; });   // 貼上新文章 = 新的一篇
+  src.addEventListener('input', () => {                         // 貼上後即時顯示
+    show();
+    clearTimeout(timer); timer = setTimeout(commit, 1500);
+  });
+  $('clearBtn').onclick = () => { commit(); src.value = ''; show(); editing = false; src.focus(); };
   $('bigger').onclick  = () => { size = Math.min(size + 2, 48); applySize(); };
   $('smaller').onclick = () => { size = Math.max(size - 2, 14); applySize(); };
   $('toggleBtn').onclick = () => {
     const box = $('inputBox');
     box.classList.toggle('hidden');
-    $('toggleBtn').textContent = box.classList.contains('hidden') ? '展開輸入' : '收起輸入';
+    $('toggleBtn').textContent = box.classList.contains('hidden') ? '展開' : '收起';
   };
 
   // 記住上次的文字與字級
@@ -186,14 +262,33 @@
     try { t = decodeURIComponent(raw); } catch (e) {}
     shared = t.trim() ? [t.trim()] : [];
   }
+  function takeHash() {
+    if (!location.hash.startsWith('#t=')) return false;
+    let t = location.hash.slice(3);
+    try { t = decodeURIComponent(t); } catch (e) {}
+    history.replaceState(null, '', location.pathname);
+    if (!t.trim()) return false;
+    src.value = t.trim(); show();
+    $('inputBox').classList.add('hidden');
+    $('toggleBtn').textContent = '展開';
+    editing = false; commit(true); editing = false;
+    scrollTo(0, 0);
+    return true;
+  }
+  // 頁面已經開著時，捷徑再送一篇過來只會改 # 後面，不會重新載入
+  addEventListener('hashchange', takeHash);
   if (shared.length) {
     src.value = shared.join('\n\n');
     $('inputBox').classList.add('hidden');
-    $('toggleBtn').textContent = '展開輸入';
+    $('toggleBtn').textContent = '展開';
     history.replaceState(null, '', location.pathname);
   }
   show();
   applySize();
+  if (shared.length) { editing = false; commit(true); editing = false; }
+  else if (!hist.length) commit(true);   // 第一次：把上次的文字放進紀錄
+  editing = false;
+  renderHist();
 
   // 離線可用、可安裝
   if ('serviceWorker' in navigator) {
