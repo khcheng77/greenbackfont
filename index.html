@@ -123,13 +123,22 @@
     padding: 8px;
     margin-bottom: 16px;
   }
+  #histBox .row { display: flex; align-items: stretch; }
+  #histBox .row + .row { border-top: 1px solid rgba(255,255,255,0.08); }
+  #histBox .row.cur { background: rgba(255,255,255,0.1); border-radius: 10px; }
+  #histBox .del {
+    flex: none; width: 48px; padding: 0; font-size: 18px;
+    background: none; border: 0; opacity: 0.6;
+  }
+  #histBox .clearAll {
+    display: block; margin: 6px 0 2px auto; font-size: 14px; padding: 6px 12px;
+    background: none; opacity: 0.7;
+  }
   #histBox .item {
-    display: block; width: 100%; text-align: left;
+    display: block; flex: 1; min-width: 0; text-align: left;
     background: none; border: 0; border-radius: 10px;
     padding: 10px 10px; font-size: 16px; line-height: 1.4;
   }
-  #histBox .item + .item { border-top: 1px solid rgba(255,255,255,0.08); border-radius: 0; }
-  #histBox .item.cur { background: rgba(255,255,255,0.1); border-radius: 10px; }
   #histBox .ttl { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #histBox .meta { display: block; font-size: 13px; opacity: 0.6; margin-top: 2px; }
   #histBox .empty { padding: 10px; opacity: 0.6; font-size: 15px; }
@@ -212,9 +221,11 @@
       e.textContent = '還沒有紀錄。看過的文章會自動存最近 5 篇在這支手機裡。';
       box.appendChild(e); return;
     }
-    hist.forEach(h => {
+    hist.forEach((h, i) => {
+      const row = document.createElement('div');
+      row.className = 'row' + (h.t === now ? ' cur' : '');
       const b = document.createElement('button');
-      b.className = 'item' + (h.t === now ? ' cur' : '');
+      b.className = 'item';
       const t = document.createElement('span'); t.className = 'ttl';
       t.textContent = h.t.split('\n').find(l => l.trim()).trim().slice(0, 60);
       const m = document.createElement('span'); m.className = 'meta';
@@ -226,8 +237,21 @@
         renderHist();
         scrollTo(0, 0);
       };
-      box.appendChild(b);
+      const x = document.createElement('button');
+      x.className = 'del'; x.textContent = '✕'; x.setAttribute('aria-label', '刪除這篇');
+      x.onclick = () => { hist.splice(i, 1); saveHist(); };
+      row.append(b, x);
+      box.appendChild(row);
     });
+    const c = document.createElement('button');
+    c.className = 'clearAll'; c.textContent = '全部清除';
+    c.onclick = () => { if (confirm('刪除全部 ' + hist.length + ' 篇看過的文章？')) { hist = []; saveHist(); } };
+    box.appendChild(c);
+  }
+  function saveHist() {
+    editing = false;   // 刪掉之後再修改，算新的一篇
+    store.set('gb-hist', JSON.stringify(hist));
+    renderHist();
   }
   $('histBtn').onclick = () => { renderHist(); $('histBox').classList.toggle('hidden'); };
 
@@ -286,7 +310,7 @@
   show();
   applySize();
   if (shared.length) { editing = false; commit(true); editing = false; }
-  else if (!hist.length) commit(true);   // 第一次：把上次的文字放進紀錄
+  else if (store.get('gb-hist') === null) commit(true);   // 第一次：把上次的文字放進紀錄
   editing = false;
   renderHist();
 
