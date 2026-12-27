@@ -206,14 +206,21 @@
   try { hist = JSON.parse(store.get('gb-hist')) || []; } catch (e) {}
   try { saved = JSON.parse(store.get('gb-saved')) || []; } catch (e) {}
   let editing = false, timer = 0;
+  // 前後有一半以上相同，才算是同一篇在修改；整段換掉就是新的一篇
+  function same(a, b) {
+    let i = 0, j = 0;
+    while (i < a.length && i < b.length && a[i] === b[i]) i++;
+    while (j < a.length - i && j < b.length - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    return i + j >= Math.min(a.length, b.length) / 2;
+  }
   function commit(fresh) {
-    clearTimeout(timer);
+    clearTimeout(timer); timer = 0;
     const t = src.value.trim();
     if (!t) return;
     // 收藏裡已經有的，不再放進看過的
     if (saved.some(h => h.t === t)) { editing = false; renderHist(); return; }
     // 一邊打字一邊修改時，只更新同一篇，不會每個字都存一篇
-    if (editing && !fresh && hist[0]) hist.shift();
+    if (editing && !fresh && hist[0] && same(hist[0].t, t)) hist.shift();
     hist = hist.filter(h => h.t !== t);
     hist.unshift({ t, at: Date.now() });
     hist = hist.slice(0, HMAX);
@@ -264,7 +271,7 @@
     r.append(st, b);
     if (!isSaved) {
       const x = el('button', 'del', '✕'); x.setAttribute('aria-label', '刪除這篇');
-      x.onclick = () => { hist.splice(i, 1); saveHist(); };
+      x.onclick = () => { if (h.t === now) store.set('gb-del', h.t); hist.splice(i, 1); saveHist(); };
       r.append(x);
     }
     return r;
@@ -284,7 +291,7 @@
     }
     hist.forEach((h, i) => box.appendChild(row(hist, h, i, false, now)));
     const c = el('button', 'clearAll', '清除看過的');
-    c.onclick = () => { if (confirm('刪除全部 ' + hist.length + ' 篇看過的文章？（收藏的不會刪）')) { hist = []; saveHist(); } };
+    c.onclick = () => { if (confirm('刪除全部 ' + hist.length + ' 篇看過的文章？（收藏的不會刪）')) { store.set('gb-del', now); hist = []; saveHist(); } };
     box.appendChild(c);
   }
   function saveHist() {
@@ -300,6 +307,9 @@
     show();
     clearTimeout(timer); timer = setTimeout(commit, 1500);
   });
+  // 切到別的 App 或關掉時，還沒存的馬上存
+  addEventListener('visibilitychange', () => { if (document.hidden && timer) commit(); });
+  addEventListener('pagehide', () => { if (timer) commit(); });
   $('clearBtn').onclick = () => { commit(); src.value = ''; show(); editing = false; src.focus(); };
   $('bigger').onclick  = () => { size = Math.min(size + 2, 48); applySize(); };
   $('smaller').onclick = () => { size = Math.max(size - 2, 14); applySize(); };
@@ -349,7 +359,11 @@
   show();
   applySize();
   if (shared.length) { editing = false; commit(true); editing = false; }
-  else if (store.get('gb-hist') === null) commit(true);   // 第一次：把上次的文字放進紀錄
+  // 正在看的文章一定要在紀錄裡（例如貼上後馬上切走，還來不及存）；自己刪掉的不再加回來
+  else {
+    const t = src.value.trim();
+    if (t && t !== store.get('gb-del') && !hist.some(h => h.t === t)) { editing = false; commit(true); }
+  }
   editing = false;
   renderHist();
 
