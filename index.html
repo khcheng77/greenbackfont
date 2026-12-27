@@ -77,8 +77,8 @@
   button:active { background: rgba(255,255,255,0.22); }
   .size-label { font-size: 14px; opacity: 0.8; min-width: 48px; text-align: center; }
   .spacer { flex: 1; }
-  .tools { gap: 6px; }
-  .tools button { padding: 8px 10px; }
+  .tools { gap: 5px; }
+  .tools button { padding: 8px; }
   .tools .size-label { min-width: 32px; }
 
   /* 閱讀區：米白字 */
@@ -271,6 +271,7 @@
   }
   function renderHist() {
     const box = $('histBox'), now = src.value.trim();
+    $('histBtn').textContent = '收藏' + saved.length + '・看過' + hist.length;
     box.textContent = '';
     if (saved.length) {
       box.appendChild(el('div', 'sec', '★ 收藏（' + saved.length + ' 篇，一直留著）'));
