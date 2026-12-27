@@ -77,6 +77,9 @@
   button:active { background: rgba(255,255,255,0.22); }
   .size-label { font-size: 14px; opacity: 0.8; min-width: 48px; text-align: center; }
   .spacer { flex: 1; }
+  .tools { gap: 6px; }
+  .tools button { padding: 8px 10px; }
+  .tools .size-label { min-width: 32px; }
 
   /* 閱讀區：米白字 */
   .reader {
@@ -130,6 +133,13 @@
     flex: none; width: 48px; padding: 0; font-size: 18px;
     background: none; border: 0; opacity: 0.6;
   }
+  #histBox .sec { font-size: 14px; opacity: 0.7; padding: 8px 10px 4px; }
+  #histBox .sec ~ .sec { margin-top: 10px; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 12px; }
+  #histBox .star {
+    flex: none; width: 44px; padding: 0; font-size: 20px;
+    background: none; border: 0; opacity: 0.7;
+  }
+  #histBox .star.on { color: #e8c968; opacity: 1; }
   #histBox .clearAll {
     display: block; margin: 6px 0 2px auto; font-size: 14px; padding: 6px 12px;
     background: none; opacity: 0.7;
@@ -154,12 +164,12 @@
     </div>
   </div>
 
-  <div class="bar" style="margin-bottom:16px">
+  <div class="bar tools" style="margin-bottom:16px">
     <button id="smaller">A−</button>
     <span class="size-label" id="sizeLabel">22</span>
     <button id="bigger">A＋</button>
     <span class="spacer"></span>
-    <button id="histBtn">看過的</button>
+    <button id="histBtn">收藏・看過</button>
     <button id="toggleBtn">收起</button>
     <button id="installBtn" class="hidden">安裝 App</button>
   </div>
@@ -175,7 +185,7 @@
 
 <script>
   const $ = id => document.getElementById(id);
-  const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+  const store = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } } };
   const src = $('src'), reader = $('reader');
   let size = parseInt(store.get('gb-size')) || 22;
 
@@ -190,14 +200,18 @@
   }
 
   // 看過的文章：最近 10 篇存在這支手機裡，可以回頭看
+  // 收藏：按 ☆ 搬到收藏，一直留著，不佔看過的 10 篇
   const HMAX = 10;
-  let hist = [];
+  let hist = [], saved = [];
   try { hist = JSON.parse(store.get('gb-hist')) || []; } catch (e) {}
+  try { saved = JSON.parse(store.get('gb-saved')) || []; } catch (e) {}
   let editing = false, timer = 0;
   function commit(fresh) {
     clearTimeout(timer);
     const t = src.value.trim();
     if (!t) return;
+    // 收藏裡已經有的，不再放進看過的
+    if (saved.some(h => h.t === t)) { editing = false; renderHist(); return; }
     // 一邊打字一邊修改時，只更新同一篇，不會每個字都存一篇
     if (editing && !fresh && hist[0]) hist.shift();
     hist = hist.filter(h => h.t !== t);
@@ -212,40 +226,64 @@
     const hm = p(d.getHours()) + ':' + p(d.getMinutes());
     return d.toDateString() === n.toDateString() ? '今天 ' + hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm;
   }
+  function el(tag, cls, text) {
+    const e = document.createElement(tag); e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function row(list, h, i, isSaved, now) {
+    const r = el('div', 'row' + (h.t === now ? ' cur' : ''));
+    const st = el('button', 'star' + (isSaved ? ' on' : ''), isSaved ? '★' : '☆');
+    st.setAttribute('aria-label', isSaved ? '取消收藏（放回看過的）' : '收藏這篇');
+    st.onclick = () => {
+      if (isSaved) {                       // 取消收藏：放回看過的最上面，不會不見
+        saved.splice(i, 1);
+        hist = [{ t: h.t, at: Date.now() }].concat(hist.filter(x => x.t !== h.t)).slice(0, HMAX);
+      } else {
+        hist.splice(i, 1);
+        saved.unshift({ t: h.t, at: Date.now() });
+      }
+      if (!store.set('gb-saved', JSON.stringify(saved))) {
+        alert('手機的儲存空間不夠，存不下這篇。請先取消一些收藏。');
+        try { saved = JSON.parse(store.get('gb-saved')) || []; } catch (e) { saved = []; }
+        try { hist = JSON.parse(store.get('gb-hist')) || []; } catch (e) { hist = []; }
+      }
+      saveHist();
+    };
+    const b = el('button', 'item');
+    b.append(
+      el('span', 'ttl', h.t.split('\n').find(l => l.trim()).trim().slice(0, 60)),
+      el('span', 'meta', when(h.at) + ' · ' + h.t.length + ' 字' + (h.t === now ? ' · 正在看' : ''))
+    );
+    b.onclick = () => {
+      src.value = h.t; show(); editing = false;
+      $('histBox').classList.add('hidden');
+      renderHist();
+      scrollTo(0, 0);
+    };
+    r.append(st, b);
+    if (!isSaved) {
+      const x = el('button', 'del', '✕'); x.setAttribute('aria-label', '刪除這篇');
+      x.onclick = () => { hist.splice(i, 1); saveHist(); };
+      r.append(x);
+    }
+    return r;
+  }
   function renderHist() {
     const box = $('histBox'), now = src.value.trim();
-    $('histBtn').textContent = '看過的' + (hist.length ? ' (' + hist.length + ')' : '');
     box.textContent = '';
-    if (!hist.length) {
-      const e = document.createElement('div'); e.className = 'empty';
-      e.textContent = '還沒有紀錄。看過的文章會自動存最近 10 篇在這支手機裡。';
-      box.appendChild(e); return;
+    if (saved.length) {
+      box.appendChild(el('div', 'sec', '★ 收藏（' + saved.length + ' 篇，一直留著）'));
+      saved.forEach((h, i) => box.appendChild(row(saved, h, i, true, now)));
     }
-    hist.forEach((h, i) => {
-      const row = document.createElement('div');
-      row.className = 'row' + (h.t === now ? ' cur' : '');
-      const b = document.createElement('button');
-      b.className = 'item';
-      const t = document.createElement('span'); t.className = 'ttl';
-      t.textContent = h.t.split('\n').find(l => l.trim()).trim().slice(0, 60);
-      const m = document.createElement('span'); m.className = 'meta';
-      m.textContent = when(h.at) + ' · ' + h.t.length + ' 字' + (h.t === now ? ' · 正在看' : '');
-      b.append(t, m);
-      b.onclick = () => {
-        src.value = h.t; show(); editing = false;
-        $('histBox').classList.add('hidden');
-        renderHist();
-        scrollTo(0, 0);
-      };
-      const x = document.createElement('button');
-      x.className = 'del'; x.textContent = '✕'; x.setAttribute('aria-label', '刪除這篇');
-      x.onclick = () => { hist.splice(i, 1); saveHist(); };
-      row.append(b, x);
-      box.appendChild(row);
-    });
-    const c = document.createElement('button');
-    c.className = 'clearAll'; c.textContent = '全部清除';
-    c.onclick = () => { if (confirm('刪除全部 ' + hist.length + ' 篇看過的文章？')) { hist = []; saveHist(); } };
+    box.appendChild(el('div', 'sec', '看過的（最近 ' + HMAX + ' 篇）'));
+    if (!hist.length) {
+      box.appendChild(el('div', 'empty', '還沒有紀錄。看過的文章會自動存最近 10 篇在這支手機裡。按 ☆ 可以收藏，一直留著。'));
+      return;
+    }
+    hist.forEach((h, i) => box.appendChild(row(hist, h, i, false, now)));
+    const c = el('button', 'clearAll', '清除看過的');
+    c.onclick = () => { if (confirm('刪除全部 ' + hist.length + ' 篇看過的文章？（收藏的不會刪）')) { hist = []; saveHist(); } };
     box.appendChild(c);
   }
   function saveHist() {
