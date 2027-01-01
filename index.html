@@ -118,6 +118,34 @@
   }
   #topBtn.show { opacity: 1; pointer-events: auto; }
   #topBtn svg { width: 20px; height: 20px; }
+  body.pager-right #topBtn { right: auto; left: calc(16px + env(safe-area-inset-left)); }
+
+  /* 透明翻頁鍵：上面一格上一頁、下面一格下一頁，可拖到左邊或右邊 */
+  #pager {
+    position: fixed; left: 0; bottom: 90px; z-index: 5;
+    width: min(30vw, 130px);
+    display: flex; flex-direction: column; gap: 6px;
+    touch-action: manipulation;
+  }
+  #pager.right { left: auto; right: 0; }
+  #pager.off { display: none; }
+  #pager .pg {
+    height: min(17vh, 140px);
+    border: 1px dashed rgba(216,224,211,0.28);
+    background: transparent;
+    border-radius: 0; padding: 0;
+    color: rgba(216,224,211,0.35); font-size: 18px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #pager .pg:active, #pager .pg.hit { background: rgba(255,255,255,0.08); }
+  #pager .grip {
+    position: absolute; top: -26px; left: 0;
+    width: 30px; height: 26px; padding: 0;
+    background: rgba(16,35,26,0.45); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 8px; font-size: 14px; line-height: 24px; color: rgba(216,224,211,0.7);
+    touch-action: none;
+  }
+  #pager.right .grip { left: auto; right: 0; }
 
   /* 看過的文章 */
   #histBox {
@@ -161,6 +189,8 @@
     <div class="bar">
       <button id="showBtn">顯示</button>
       <button id="clearBtn">清除</button>
+      <span class="spacer"></span>
+      <button id="pagerBtn">翻頁鍵：開</button>
     </div>
   </div>
 
@@ -177,6 +207,12 @@
   <div id="histBox" class="hidden"></div>
 
   <div class="reader" id="reader"></div>
+
+  <div id="pager" class="off">
+    <button class="grip" aria-label="拖曳移動翻頁鍵">⠿</button>
+    <button class="pg" id="pgUp" aria-label="上一頁">︿</button>
+    <button class="pg" id="pgDown" aria-label="下一頁">﹀</button>
+  </div>
 
   <button id="topBtn" aria-label="回到最上面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
@@ -387,6 +423,59 @@
   const onScroll = () => topBtn.classList.toggle('show', scrollY > innerHeight * 0.8);
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
+  // 翻頁鍵
+  const pager = $('pager');
+  let pagerOn = store.get('gb-pager') !== '0';
+  let pos = { right: false, bottom: 90 };
+  try { Object.assign(pos, JSON.parse(store.get('gb-pager-pos')) || {}); } catch (e) {}
+  function placePager() {
+    pos.bottom = Math.max(10, Math.min(innerHeight - pager.offsetHeight - 40, pos.bottom));
+    pager.style.bottom = pos.bottom + 'px';
+    pager.classList.toggle('right', pos.right);
+    document.body.classList.toggle('pager-right', pagerOn && pos.right);
+  }
+  function updatePager() {
+    // 文章一個畫面就看完時不顯示
+    const long = document.documentElement.scrollHeight > innerHeight + 40;
+    pager.classList.toggle('off', !pagerOn || !long);
+    $('pagerBtn').textContent = '翻頁鍵：' + (pagerOn ? '開' : '關');
+    placePager();
+  }
+  function turn(dir) {
+    // 保留約一行，翻頁後接得上剛才讀到的地方
+    const line = parseFloat(getComputedStyle(reader).fontSize) * 1.45;
+    scrollBy(0, dir * Math.max(100, innerHeight - line * 1.5));
+  }
+  [['pgUp', -1], ['pgDown', 1]].forEach(([id, d]) => {
+    const b = $(id);
+    b.onclick = () => { turn(d); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 150); };
+  });
+  $('pagerBtn').onclick = () => { pagerOn = !pagerOn; store.set('gb-pager', pagerOn ? '1' : '0'); updatePager(); };
+  // 按住角落的 ⠿ 拖曳：上下改高度，放開時靠到比較近的左邊或右邊
+  const grip = pager.querySelector('.grip');
+  grip.onpointerdown = e => {
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    const r = pager.getBoundingClientRect(), dy = e.clientY - r.bottom, dx = e.clientX - r.left;
+    pager.style.transition = 'none';
+    grip.onpointermove = e => {
+      pos.bottom = innerHeight - (e.clientY - dy);
+      pager.classList.remove('right');
+      pager.style.left = Math.max(0, Math.min(innerWidth - r.width, e.clientX - dx)) + 'px';
+      placePager(); pager.classList.remove('right');
+    };
+    grip.onpointerup = e => {
+      grip.onpointermove = null;
+      pager.style.left = '';
+      pos.right = e.clientX > innerWidth / 2;
+      store.set('gb-pager-pos', JSON.stringify(pos));
+      placePager();
+    };
+  };
+  addEventListener('resize', updatePager);
+  new ResizeObserver(updatePager).observe(reader);
+  updatePager();
+
   topBtn.onclick = () => scrollTo({
     top: 0,
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
