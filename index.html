@@ -12,6 +12,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Huninn&display=swap">
 <title>護眼綠閱讀</title>
 <meta name="claude:search" content="一個簡單的閱讀頁面：貼上文字後，以較大的米白字顯示在柔和的護眼綠底上。可調整字級，適合長時間在手機上閱讀文章，減少黑底白字造成的眼睛疲勞。">
+<script>
+  // 先套用底色，打開時才不會閃一下
+  try { if (localStorage.getItem('gb-theme') === 'night') {
+    document.documentElement.dataset.theme = 'night';
+    document.querySelector('meta[name=theme-color]').content = '#0f1f17';
+  } } catch (e) {}
+</script>
 <style>
   :root {
     --bg: #1f3d2e;          /* 柔和護眼綠，不刺眼 */
@@ -20,6 +27,8 @@
     --size: 22px;
     --line: 1.45;
   }
+  /* 夜間綠：關燈看用，更暗 */
+  :root[data-theme=night] { --bg: #0f1f17; --bg-panel: #0a1711; --text: #a9b8a8; }
   * { box-sizing: border-box; }
   html, body {
     margin: 0;
@@ -80,6 +89,47 @@
   .tools { gap: 5px; }
   .tools button { padding: 8px; }
   .tools .size-label { min-width: 32px; }
+  #setBtn { width: 36px; height: 36px; padding: 7px; display: flex; align-items: center; justify-content: center; }
+  #setBtn svg { width: 20px; height: 20px; }
+  @media (max-width: 400px) { .tools .size-label { display: none; } }
+
+  /* 控制列：平常在文章上方；讀到中間時手指往上滑會浮出來，繼續往下讀就收走 */
+  #dock {
+    position: sticky; top: 0; z-index: 10;
+    margin: 0 -18px 10px;
+    padding: calc(6px + env(safe-area-inset-top)) 18px 6px;
+    background: var(--bg);
+    transition: transform .2s, visibility .2s;
+  }
+  #dock.away { transform: translateY(-105%); visibility: hidden; }
+  #dock .tools { margin: 0; }
+  /* 清單和設定疊在文章上面，打開時文章不會跳動 */
+  #dock .pop {
+    position: absolute; top: 100%; left: 18px; right: 18px;
+    max-height: calc(75vh - 60px); overflow-y: auto; overscroll-behavior: contain;
+    background: var(--bg-panel);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 14px;
+    padding: 8px;
+  }
+  #setBox .set { display: flex; align-items: center; gap: 8px; padding: 8px 10px; min-height: 52px; }
+  #setBox .set + .set { border-top: 1px solid rgba(255,255,255,0.08); }
+  #setBox .set > span:first-child { flex: 1; font-size: 16px; }
+  #setBox .val { min-width: 40px; text-align: center; font-size: 15px; opacity: 0.8; }
+
+  /* 進度 */
+  #prog { position: fixed; left: 0; right: 0; bottom: 0; height: 3px; z-index: 4; pointer-events: none; }
+  #prog i { display: block; height: 100%; width: 100%; background: rgba(195,217,154,0.55); transform-origin: 0 0; transform: scaleX(0); }
+  #prog b {
+    position: absolute; left: 50%; bottom: 7px; transform: translateX(-50%);
+    font-size: 12px; font-weight: 400; line-height: 18px; padding: 0 8px; border-radius: 9px;
+    background: var(--bg-panel); color: var(--text);
+  }
+  #toast {
+    position: fixed; left: 18px; right: 18px; bottom: 90px; z-index: 20; margin: auto; max-width: 420px;
+    background: #10231a; color: #d8e0d3; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px; padding: 12px 14px; font-size: 16px; line-height: 1.5; text-align: center;
+  }
 
   /* 閱讀區：米白字 */
   .reader {
@@ -91,14 +141,15 @@
     word-break: break-word;
     color: var(--text);
   }
+  .reader a { color: #c3d99a; text-underline-offset: 3px; word-break: break-all; }
   .reader:empty::before {
-    content: "把文章貼到上面，按「顯示」就會在這裡用大字閱讀。";
+    content: "按「一鍵貼上」，文章就會在這裡用大字顯示。";
     opacity: 0.55;
     text-shadow: none;
     font-weight: 400;
   }
 
-  .hidden { display: none; }
+  .hidden { display: none !important; }
   .foot { margin-top: 48px; font-size: 15px; opacity: 0.75; }
   .foot a { color: var(--text); }
 
@@ -148,12 +199,6 @@
   #pager.right .grip { left: auto; right: 0; }
 
   /* 看過的文章 */
-  #histBox {
-    background: var(--bg-panel);
-    border-radius: 14px;
-    padding: 8px;
-    margin-bottom: 16px;
-  }
   #histBox .row { display: flex; align-items: stretch; }
   #histBox .row + .row { border-top: 1px solid rgba(255,255,255,0.08); }
   #histBox .row.cur { background: rgba(255,255,255,0.1); border-radius: 10px; }
@@ -187,24 +232,33 @@
   <div class="input-box" id="inputBox">
     <textarea id="src" placeholder="長按這裡，選「貼上」想看的文字…"></textarea>
     <div class="bar">
+      <button id="pasteBtn">一鍵貼上</button>
       <button id="showBtn">顯示</button>
       <button id="clearBtn">清除</button>
       <span class="spacer"></span>
-      <button id="pagerBtn">翻頁鍵：開</button>
+      <button id="installBtn" class="hidden">安裝 App</button>
     </div>
   </div>
 
-  <div class="bar tools" style="margin-bottom:16px">
-    <button id="smaller">A−</button>
-    <span class="size-label" id="sizeLabel">22</span>
-    <button id="bigger">A＋</button>
-    <span class="spacer"></span>
-    <button id="histBtn">收藏・看過</button>
-    <button id="toggleBtn">收起</button>
-    <button id="installBtn" class="hidden">安裝 App</button>
+  <div id="mark"></div>
+  <div id="dock">
+    <div class="bar tools">
+      <button id="smaller" aria-label="字縮小">A−</button>
+      <span class="size-label" id="sizeLabel">22</span>
+      <button id="bigger" aria-label="字放大">A＋</button>
+      <span class="spacer"></span>
+      <button id="histBtn">收藏・看過</button>
+      <button id="toggleBtn">收起</button>
+      <button id="setBtn" aria-label="設定"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button>
+    </div>
+    <div id="histBox" class="pop hidden"></div>
+    <div id="setBox" class="pop hidden">
+      <div class="set"><span>行距</span><button id="lineLess" aria-label="行距縮小">−</button><span class="val" id="lineVal"></span><button id="lineMore" aria-label="行距加大">＋</button></div>
+      <div class="set"><span>底色</span><button id="themeBtn"></button></div>
+      <div class="set"><span>整理多餘空行</span><button id="tidyBtn"></button></div>
+      <div class="set"><span>翻頁鍵</span><button id="pagerBtn"></button></div>
+    </div>
   </div>
-
-  <div id="histBox" class="hidden"></div>
 
   <div class="reader" id="reader"></div>
 
@@ -213,6 +267,9 @@
     <button class="pg" id="pgUp" aria-label="上一頁">︿</button>
     <button class="pg" id="pgDown" aria-label="下一頁">﹀</button>
   </div>
+
+  <div id="prog" class="hidden"><i></i><b></b></div>
+  <div id="toast" class="hidden" role="status"></div>
 
   <button id="topBtn" aria-label="回到最上面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 
@@ -225,15 +282,112 @@
   const src = $('src'), reader = $('reader');
   let size = parseInt(store.get('gb-size')) || 22;
 
+  let line = parseFloat(store.get('gb-line')) || 1.45;
+  let tidy = store.get('gb-tidy') !== '0';
+  history.scrollRestoration = 'manual';   // 位置由下面的程式自己接
+
+  function toast(msg) {
+    const t = $('toast'); t.textContent = msg; t.classList.remove('hidden');
+    clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hidden'), 4000);
+  }
+
   function applySize() {
     document.documentElement.style.setProperty('--size', size + 'px');
     $('sizeLabel').textContent = size;
     store.set('gb-size', size);
   }
   function show() {
-    reader.textContent = src.value.trim();
+    draw();
     store.set('gb-text', src.value);
   }
+  // 一行一個 div，data-i 是原文的第幾行（整理空行後也不變，用來記閱讀位置）
+  const URLS = /https?:\/\/[A-Za-z0-9\-._~:\/?#\[\]@!$&'()*+,;=%]+/g;
+  function draw() {
+    const t = src.value.trim(), out = document.createDocumentFragment();
+    let blank = false;
+    if (t) t.split(/\r?\n/).forEach((l, i) => {
+      const empty = !l.trim();
+      if (tidy && empty && blank) return;   // 連續空行只留一行；原文不動
+      blank = empty;
+      const d = document.createElement('div'); d.dataset.i = i;
+      if (empty) d.appendChild(document.createElement('br'));
+      else {
+        let at = 0;
+        for (const m of l.matchAll(URLS)) {
+          let u = m[0].replace(/[.,;:!?'\]]+$/, '');
+          if (u.endsWith(')') && !u.includes('(')) u = u.replace(/\)+$/, '');
+          const a = document.createElement('a');
+          a.href = u; a.textContent = u; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          d.append(l.slice(at, m.index), a);
+          at = m.index + u.length;
+        }
+        d.append(l.slice(at));
+      }
+      out.appendChild(d);
+    });
+    reader.replaceChildren(out);
+  }
+
+  // 閱讀位置：記「讀到第幾行的哪裡」，不記捲動距離，改字級、行距後也接得上
+  let marks = {};
+  try { marks = JSON.parse(store.get('gb-marks')) || {}; } catch (e) {}
+  const keyOf = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return t.length + '-' + h.toString(36); };
+  let hold = false, last = null, moved = false, byHand = false, markTimer = 0;
+  function anchor() {
+    if (reader.getBoundingClientRect().top >= 0) return null;   // 還在開頭
+    let el = null, r;
+    for (const c of reader.children) { r = c.getBoundingClientRect(); if (r.bottom > 8) { el = c; break; } }
+    return el && { i: +el.dataset.i, f: Math.max(0, (8 - r.top) / r.height) };
+  }
+  function goto(a) {
+    byHand = false;
+    if (!a) return;
+    let el = null;
+    for (const c of reader.children) { if (+c.dataset.i > a.i) break; el = c; }
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    scrollTo(0, scrollY + r.top + (+el.dataset.i === a.i ? a.f : 0) * r.height - 8);
+  }
+  function percent() {
+    const r = reader.getBoundingClientRect(), room = r.height - innerHeight;
+    return room > 40 ? Math.max(0, Math.min(1, -r.top / room)) : null;
+  }
+  function saveMark() {
+    clearTimeout(markTimer); markTimer = 0;
+    const t = src.value.trim();
+    if (!t) return;
+    const a = anchor();
+    if (!a && hold) return;      // 為了貼新文章才回到上面，舊的位置要留著
+    hold = false; last = a;
+    const k = keyOf(t);
+    if (a) marks[k] = { ...a, p: Math.round((percent() || 0) * 100) }; else delete marks[k];
+    const keep = new Set([k, ...hist.concat(saved).map(h => keyOf(h.t))]);
+    for (const x in marks) if (!keep.has(x)) delete marks[x];
+    store.set('gb-marks', JSON.stringify(marks));
+  }
+  // 打開一篇：回到上次讀到的地方，沒讀過就從頭
+  function resume() {
+    clearTimeout(markTimer); markTimer = 0;
+    const m = marks[keyOf(src.value.trim())] || null;
+    last = m; hold = false; moved = false;
+    if (m) goto(m); else scrollTo(0, 0);
+    $('dock').classList.toggle('away', !!m && stuck());
+  }
+  // 改版面（字級、行距…）時，留在同一段
+  function keepPlace(fn) { const a = anchor(); fn(); goto(a); }
+  const stuck = () => $('mark').getBoundingClientRect().top < -$('dock').offsetHeight;
+
+  function collapse(on) {
+    $('inputBox').classList.toggle('hidden', on);
+    $('toggleBtn').textContent = on ? '展開' : '收起';
+  }
+  // 整篇新文章進來：存起來、收起輸入框、直接開始讀
+  function openNew() {
+    show(); editing = false; commit(true); editing = false;
+    collapse(true); src.blur(); closePops();
+    resume();
+  }
+  function closePops() { $('histBox').classList.add('hidden'); $('setBox').classList.add('hidden'); }
 
   // 看過的文章：最近 10 篇存在這支手機裡，可以回頭看
   // 收藏：按 ☆ 搬到收藏，一直留著，不佔看過的 10 篇
@@ -293,16 +447,18 @@
       }
       saveHist();
     };
-    const b = el('button', 'item');
+    const b = el('button', 'item'), mk = marks[keyOf(h.t)];
     b.append(
       el('span', 'ttl', h.t.split('\n').find(l => l.trim()).trim().slice(0, 60)),
-      el('span', 'meta', when(h.at) + ' · ' + h.t.length + ' 字' + (h.t === now ? ' · 正在看' : ''))
+      el('span', 'meta', when(h.at) + ' · ' + h.t.length + ' 字' + (mk ? ' · 讀到 ' + mk.p + '%' : '') + (h.t === now ? ' · 正在看' : ''))
     );
     b.onclick = () => {
+      if (timer) commit();
+      saveMark();
       src.value = h.t; show(); editing = false;
-      $('histBox').classList.add('hidden');
+      closePops();
       renderHist();
-      scrollTo(0, 0);
+      resume();
     };
     r.append(st, b);
     if (!isSaved) {
@@ -335,25 +491,74 @@
     store.set('gb-hist', JSON.stringify(hist));
     renderHist();
   }
-  $('histBtn').onclick = () => { renderHist(); $('histBox').classList.toggle('hidden'); };
+  function pop(id) {
+    const open = $(id).classList.contains('hidden');
+    closePops();
+    if (open) $(id).classList.remove('hidden');
+  }
+  $('histBtn').onclick = () => { if (markTimer) saveMark(); renderHist(); pop('histBox'); };
+  $('setBtn').onclick = () => pop('setBox');
+  // 點旁邊就關掉清單或設定
+  addEventListener('click', e => { if (!e.composedPath().includes($('dock'))) closePops(); });
 
-  $('showBtn').onclick = () => { show(); commit(); };
-  src.addEventListener('paste', () => { editing = false; });   // 貼上新文章 = 新的一篇
-  src.addEventListener('input', () => {                         // 貼上後即時顯示
+  $('showBtn').onclick = () => { show(); commit(); collapse(true); resume(); };
+  // 貼上整篇（不是在文章中間補一段）= 新的一篇
+  let pasted = false, prev = '';
+  src.addEventListener('paste', () => {
+    pasted = !src.value.trim() || src.selectionEnd - src.selectionStart >= src.value.trim().length;
+    if (pasted && timer) commit();
+  });
+  src.addEventListener('beforeinput', () => { prev = src.value.trim(); });
+  src.addEventListener('input', e => {
+    const t = src.value.trim();
+    // 鍵盤的剪貼簿建議不會有 paste 事件：一次換進一大段也算貼上
+    if (t && !e.isComposing && (pasted || (t.length >= 40 && (!prev || !same(prev, t))))) { pasted = false; openNew(); return; }
+    pasted = false;
     show();
     clearTimeout(timer); timer = setTimeout(commit, 1500);
   });
-  // 切到別的 App 或關掉時，還沒存的馬上存
-  addEventListener('visibilitychange', () => { if (document.hidden && timer) commit(); });
-  addEventListener('pagehide', () => { if (timer) commit(); });
-  $('clearBtn').onclick = () => { commit(); src.value = ''; show(); editing = false; src.focus(); };
-  $('bigger').onclick  = () => { size = Math.min(size + 2, 48); applySize(); };
-  $('smaller').onclick = () => { size = Math.max(size - 2, 14); applySize(); };
-  $('toggleBtn').onclick = () => {
-    const box = $('inputBox');
-    box.classList.toggle('hidden');
-    $('toggleBtn').textContent = box.classList.contains('hidden') ? '展開' : '收起';
+  $('pasteBtn').onclick = async () => {
+    let t = null;
+    try { t = await navigator.clipboard.readText(); } catch (e) {}
+    if (t === null) { src.focus(); toast('瀏覽器沒有開放讀取剪貼簿，請長按輸入框選「貼上」。'); return; }
+    if (!t.trim()) { toast('剪貼簿裡沒有文字，請先複製文章。'); return; }
+    if (timer) commit();
+    src.value = t; openNew();
   };
+  // 切到別的 App 或關掉時，還沒存的馬上存
+  function flush() { if (timer) commit(); if (markTimer) saveMark(); }
+  addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  addEventListener('pagehide', flush);
+  $('clearBtn').onclick = () => { commit(); hold = false; src.value = ''; show(); editing = false; src.focus(); };
+  $('bigger').onclick  = () => { size = Math.min(size + 2, 48); keepPlace(applySize); };
+  $('smaller').onclick = () => { size = Math.max(size - 2, 14); keepPlace(applySize); };
+  $('toggleBtn').onclick = () => {
+    const open = $('inputBox').classList.contains('hidden'), deep = anchor();
+    if (!open && !deep) { collapse(true); return; }
+    // 讀到一半按「展開」：回到上面的輸入框，這篇的位置先留著
+    if (deep) { saveMark(); hold = true; }
+    collapse(false); closePops(); scrollTo(0, 0);
+  };
+  function applySet() {
+    document.documentElement.style.setProperty('--line', line);
+    $('lineVal').textContent = line.toFixed(2);
+    const night = document.documentElement.dataset.theme === 'night';
+    $('themeBtn').textContent = night ? '夜間綠' : '護眼綠';
+    document.querySelector('meta[name=theme-color]').content = night ? '#0f1f17' : '#1f3d2e';
+    $('tidyBtn').textContent = tidy ? '開' : '關';
+  }
+  function setLine(d) {
+    line = Math.round(Math.max(1.25, Math.min(2.05, line + d)) * 100) / 100;
+    store.set('gb-line', line); keepPlace(applySet);
+  }
+  $('lineLess').onclick = () => setLine(-0.1);
+  $('lineMore').onclick = () => setLine(0.1);
+  $('themeBtn').onclick = () => {
+    const night = document.documentElement.dataset.theme !== 'night';
+    document.documentElement.dataset.theme = night ? 'night' : '';
+    store.set('gb-theme', night ? 'night' : ''); applySet();
+  };
+  $('tidyBtn').onclick = () => { tidy = !tidy; store.set('gb-tidy', tidy ? '1' : '0'); applySet(); keepPlace(draw); };
 
   // 記住上次的文字與字級
   src.value = store.get('gb-text') || '';
@@ -377,23 +582,21 @@
     try { t = decodeURIComponent(t); } catch (e) {}
     history.replaceState(null, '', location.pathname);
     if (!t.trim()) return false;
-    src.value = t.trim(); show();
-    $('inputBox').classList.add('hidden');
-    $('toggleBtn').textContent = '展開';
-    editing = false; commit(true); editing = false;
-    scrollTo(0, 0);
+    if (timer) commit();
+    saveMark();
+    src.value = t.trim(); openNew();
     return true;
   }
   // 頁面已經開著時，捷徑再送一篇過來只會改 # 後面，不會重新載入
   addEventListener('hashchange', takeHash);
   if (shared.length) {
     src.value = shared.join('\n\n');
-    $('inputBox').classList.add('hidden');
-    $('toggleBtn').textContent = '展開';
+    collapse(true);
     history.replaceState(null, '', location.pathname);
   }
   show();
   applySize();
+  applySet();
   if (shared.length) { editing = false; commit(true); editing = false; }
   // 正在看的文章一定要在紀錄裡（例如貼上後馬上切走，還來不及存）；自己刪掉的不再加回來
   else {
@@ -420,9 +623,41 @@
 
   // 往下捲超過一個畫面高度，才顯示「回到最上面」
   const topBtn = $('topBtn');
-  const onScroll = () => topBtn.classList.toggle('show', scrollY > innerHeight * 0.8);
+  const dock = $('dock'), prog = $('prog');
+  let lastY = scrollY, run = 0;
+  function progress() {
+    const p = percent();
+    prog.classList.toggle('hidden', p === null);
+    if (p === null) return;
+    prog.firstChild.style.transform = 'scaleX(' + p + ')';
+    prog.lastChild.textContent = Math.round(p * 100) + '%';
+  }
+  function onScroll() {
+    topBtn.classList.toggle('show', scrollY > innerHeight * 0.8);
+    progress();
+    // 只有手指捲動才叫出或收起控制列；翻頁鍵、自動接位置都不算
+    const d = scrollY - lastY; lastY = scrollY;
+    const open = !$('histBox').classList.contains('hidden') || !$('setBox').classList.contains('hidden');
+    if (!stuck()) { dock.classList.remove('away'); run = 0; }
+    else if (byHand && !open) {
+      run = d * run > 0 ? run + d : d;
+      if (run < -40) dock.classList.remove('away'); else if (run > 10) dock.classList.add('away');
+    }
+    clearTimeout(markTimer); markTimer = setTimeout(saveMark, 250);
+  }
   addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
+  ['touchmove', 'wheel'].forEach(t => addEventListener(t, () => { byHand = moved = true; }, { passive: true }));
+  addEventListener('keydown', () => { moved = true; });
+  resume(); progress();
+  // 字體晚一點才載入會改變版面：還沒動手捲之前，再對齊一次
+  if (document.fonts) {
+    const again = () => { if (!moved && last) goto(last); };
+    document.fonts.ready.then(again);
+    document.fonts.addEventListener('loadingdone', again);
+  }
+  // 手機轉向：留在同一段
+  let wide = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; goto(last); } progress(); });
   // 翻頁鍵
   const pager = $('pager');
   let pagerOn = store.get('gb-pager') !== '0';
@@ -438,13 +673,14 @@
     // 文章一個畫面就看完時不顯示
     const long = document.documentElement.scrollHeight > innerHeight + 40;
     pager.classList.toggle('off', !pagerOn || !long);
-    $('pagerBtn').textContent = '翻頁鍵：' + (pagerOn ? '開' : '關');
+    $('pagerBtn').textContent = pagerOn ? '開' : '關';
     placePager();
   }
   function turn(dir) {
     // 保留約一行，翻頁後接得上剛才讀到的地方
-    const line = parseFloat(getComputedStyle(reader).fontSize) * 1.45;
-    scrollBy(0, dir * Math.max(100, innerHeight - line * 1.5));
+    byHand = false; moved = true;
+    scrollBy(0, dir * Math.max(100, innerHeight - size * line * 1.5));
+    if (stuck()) dock.classList.add('away');
   }
   [['pgUp', -1], ['pgDown', 1]].forEach(([id, d]) => {
     const b = $(id);
@@ -473,13 +709,13 @@
     };
   };
   addEventListener('resize', updatePager);
-  new ResizeObserver(updatePager).observe(reader);
+  new ResizeObserver(() => { updatePager(); progress(); }).observe(reader);
   updatePager();
 
-  topBtn.onclick = () => scrollTo({
-    top: 0,
-    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-  });
+  topBtn.onclick = () => {
+    byHand = false; moved = true;
+    scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  };
 </script>
 </body>
 </html>
