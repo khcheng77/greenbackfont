@@ -149,6 +149,10 @@
     font-weight: 400;
   }
 
+  /* 在文章裡按「全選」只選到文章，不會連按鈕一起選 */
+  .wrap > :not(.reader) { -webkit-user-select: none; user-select: none; }
+  textarea { -webkit-user-select: text; user-select: text; }
+
   .hidden { display: none !important; }
   .foot { margin-top: 48px; font-size: 15px; opacity: 0.75; }
   .foot a { color: var(--text); }
