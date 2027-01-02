@@ -125,6 +125,11 @@
     font-size: 12px; font-weight: 400; line-height: 18px; padding: 0 8px; border-radius: 9px;
     background: var(--bg-panel); color: var(--text);
   }
+  #copyBtn {
+    position: fixed; left: 50%; bottom: 40px; z-index: 15; transform: translateX(-50%);
+    background: #10231a; color: #d8e0d3; border-color: rgba(255,255,255,0.35);
+    font-size: 16px; padding: 10px 18px; white-space: nowrap;
+  }
   #toast {
     position: fixed; left: 18px; right: 18px; bottom: 90px; z-index: 20; margin: auto; max-width: 420px;
     background: #10231a; color: #d8e0d3; border: 1px solid rgba(255,255,255,0.2);
@@ -273,6 +278,7 @@
   </div>
 
   <div id="prog" class="hidden"><i></i><b></b></div>
+  <button id="copyBtn" class="hidden"></button>
   <div id="toast" class="hidden" role="status"></div>
 
   <button id="topBtn" aria-label="回到最上面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
@@ -659,6 +665,51 @@
     document.fonts.ready.then(again);
     document.fonts.addEventListener('loadingdone', again);
   }
+  // Android 拖選取拉桿時，另一端若在畫面外，會被瀏覽器改成畫面邊緣的字。
+  // 看不到的那一端不可能是手指拖的，所以停下來後把它接回原處。
+  let picked = null, fix = null, fixTimer = 0, copyText = '';
+  function selRange() {
+    const s = getSelection();
+    if (!s.rangeCount || s.isCollapsed) return null;
+    const r = s.getRangeAt(0);
+    return r.intersectsNode(reader) ? r.cloneRange() : null;
+  }
+  document.addEventListener('selectionchange', () => {
+    const now = selRange();
+    clearTimeout(fixTimer);
+    if (!now) { picked = fix = null; $('copyBtn').classList.add('hidden'); return; }
+    fix = null;
+    if (picked && now.toString().length >= 8) {
+      const a = picked.getBoundingClientRect(), b = now.getBoundingClientRect(), edge = 120 + size * line;
+      const sameStart = !picked.compareBoundaryPoints(Range.START_TO_START, now);
+      const sameEnd = !picked.compareBoundaryPoints(Range.END_TO_END, now);
+      // 開頭原本在畫面上方外面，突然變成畫面最上面的字（結尾同理）
+      if (!sameStart && a.top < 0 && a.bottom > 0 && b.top > -edge && b.top < edge) fix = 'start';
+      else if (!sameEnd && a.bottom > innerHeight && a.top < innerHeight && b.bottom < innerHeight + edge && b.bottom > innerHeight - edge) fix = 'end';
+    }
+    if (!fix) { picked = now; $('copyBtn').classList.add('hidden'); return; }
+    fixTimer = setTimeout(() => {
+      const r = now.cloneRange();
+      if (fix === 'start') r.setStart(picked.startContainer, picked.startOffset);
+      else r.setEnd(picked.endContainer, picked.endOffset);
+      fix = null; picked = r;
+      getSelection().setBaseAndExtent(r.startContainer, r.startOffset, r.endContainer, r.endOffset);
+      // 接回去之後系統的「複製」選單可能會不見，自己給一顆
+      copyText = getSelection().toString().trim();
+      setTimeout(() => {
+        $('copyBtn').textContent = '複製選取的 ' + copyText.length + ' 字';
+        $('copyBtn').classList.remove('hidden');
+      }, 50);
+    }, 300);
+  });
+  $('copyBtn').onpointerdown = e => e.preventDefault();   // 按下去時不要取消選取
+  $('copyBtn').onclick = async () => {
+    let done = false;
+    try { await navigator.clipboard.writeText(copyText); done = true; } catch (e) { done = document.execCommand('copy'); }
+    toast(done ? '已複製 ' + copyText.length + ' 字' : '複製失敗，請用系統選單的「複製」。');
+    $('copyBtn').classList.add('hidden');
+  };
+
   // 手機轉向：留在同一段
   let wide = innerWidth;
   addEventListener('resize', () => { if (innerWidth !== wide) { wide = innerWidth; goto(last); } progress(); });
